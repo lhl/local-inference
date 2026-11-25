@@ -49,9 +49,11 @@ lives in
 | WHIRL | [tsaipifong/whirl-llm](https://github.com/tsaipifong/whirl-llm) | Radeon 8060S (`gfx1151`) or R9700 (`gfx1201`), Windows 11 | Its own MXFP4 GGUFs | Zip download, run | Apache-2.0 | Zero-install Windows HIP, with three explicit numerics modes. |
 | Kyojin | [Yamz-Labs/kyojin](https://github.com/Yamz-Labs/kyojin) | Strix Halo only (`gfx1151`), one 128 GB mini PC | Own EXL3 packs | Source build, published HF packs | MIT | 300B-class MoE models on one APU, with quality and long-context reports to match. |
 | Lucebox | [Luce-Org/lucebox](https://github.com/Luce-Org/lucebox) · [lucebox.com](https://www.lucebox.com/) | AMD RDNA (`gfx1201`/`gfx1151`) and NVIDIA; separate CUDA and HIP builds | Its own checkpoints and quants | Source build | Apache-2.0 | Heterogeneous execution across a discrete card, an iGPU, and SSD. |
+| StrixFold | [Shoestring-dev/StrixFold](https://github.com/Shoestring-dev/StrixFold) | Two Strix Halo boxes (`gfx1151`), 128 GB each, USB4 link | EXL3 DeepSeek-V4.1-Flash pack plus Engram shards | Source build | Apache-2.0 | Two-box tensor parallel over consumer USB4, with Strix Halo kernels for one large MoE. |
 | QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | NVIDIA RTX 3090 (`sm_86`), Linux; two or three cards for Flash-Next | INT4 checkpoints and converted Flash-Next weights | Source build or container image | PolyForm Noncommercial 1.0.0 | Model-specific multi-GPU serving over PCIe, with MTP and conversation caching. |
 | NInfer | [Neroued/ninfer](https://github.com/Neroued/ninfer) | One NVIDIA RTX 5090 (`sm_120a`) | Own `.ninfer` artifacts | Source build only | Apache-2.0 | Single-GPU residency and long-context reuse behind a deliberately small product boundary. |
 | Infernix | [Wallawalla47/Infernix](https://github.com/Wallawalla47/Infernix) | One NVIDIA RTX 50-series GPU (tuned on the 5090) | Own `.infernix` artifacts, plus NInfer `.ninfer` | Source build, release zip | Apache-2.0 | Flash-Next on one 32 GB card, with a prefix cache built for Qwen's linear-attention layers. |
+| Hyperflare (Flare) | [NVIDIA/hyperflare-inference](https://github.com/NVIDIA/hyperflare-inference) | NVIDIA SM103/SM120/SM121 only (Blackwell generation) | Its own exported runtime core (`.safetensors`) | Source build, prebuilt Linux/Windows binaries, Dockerfile, Windows client | Apache-2.0 | Prepared CUDA-graph serving from a Python-free Rust runtime, with complete conversation state and multi-Spark tensor parallelism. |
 | CapyFlash | [ValerioDolci/capy-flash](https://github.com/ValerioDolci/capy-flash) | NVIDIA RTX 50-series (`sm_120`), 16 GB cards, one or two | Own `.ninfer` artifacts, converted from NVFP4 or GSQ checkpoints | Installer script, release tarball, Docker | Apache-2.0 | A 125B MoE on consumer 16 GB cards, with agent-session serving. |
 | Xolotl | [Indras-Mirror/Xolotl](https://github.com/Indras-Mirror/Xolotl) | NVIDIA, compute capability 7.5+, 24 GB measured | Own GSQ quants, plus GGUF | Source build | MIT | A 552B MoE on one 24 GB card, by tiering experts across VRAM, RAM, and NVMe. |
 | Basalt | [jesdga95/basalt](https://github.com/jesdga95/basalt) | NVIDIA Blackwell (`sm_120`), one or two cards | One `.basalt` pack per model | Source build | MIT | One-file model packs, and a second GPU used as an expert tier rather than a parallel rank. |
@@ -519,6 +521,43 @@ Limits that matter for comparison:
 - A company-led project: the repository is open, and the site carries the
   benchmark write-ups and the community channels.
 
+### StrixFold
+
+[`Shoestring-dev/StrixFold`](https://github.com/Shoestring-dev/StrixFold) — a
+Zig fork of TensorFold, Apache-2.0, targeting two Strix Halo machines
+(`gfx1151`, Radeon 8060S, 128 GB each) joined by two USB4 cables over plain
+`thunderbolt_net`. It adds a HIP backend, kernels for Strix Halo's EXL3 weights,
+sparse attention, top-k and routed experts, and tensor parallelism across the
+two boxes without CUDA, NCCL or an NVIDIA driver.
+
+Serves one model family: DeepSeek-V4.1-Flash as a ~2.9 bpw EXL3 pack plus its
+Engram shards, which are not distributed with the project. Context runs to 1M
+tokens, image input uses the first box's GPU (or a local vision model), and
+drafting is output-identical when enabled, disabling itself at higher
+concurrency.
+
+Strengths:
+
+- **Two-box tensor parallelism on consumer links.** The split runs over the
+  boxes' USB4 ports, with prompt processing overlapping the transfers and the
+  traffic spread across both cables. That is a different connectivity class
+  from NVLink, ConnectX, or a shared PCIe fabric.
+- **Kernels specific to the APU.** EXL3 dequantization, sparse attention, top-k
+  and the routed experts are written for `gfx1151` rather than inherited from a
+  generic HIP path.
+- **Verification tooling alongside the engine**: logits hashes, decode receipts,
+  benchmark scripts, and published result tables with their method.
+
+Limits that matter for comparison:
+
+- The target is two identical 128 GB Strix Halo boxes; it is not a
+  single-machine engine, and capacity per box bounds the usable packs.
+- One model family only, with weights and Engram shards fetched separately.
+  TensorFold's main line has its own HIP backend, and StrixFold's DeepSeek and
+  two-box changes are being upstreamed, so this fork and its parent may diverge.
+- Linux and ROCm only; the Windows-shipping variants of the hardware are
+  reinstalled with Debian in the project's setup guide.
+
 ## NVIDIA-focused engines
 
 Targets NVIDIA consumer and prosumer cards rather than datacenter parts. The
@@ -652,6 +691,68 @@ Limits that matter for comparison:
 - Its ratios against Strata and NInfer come from one machine over a PCIe Gen5
   x8 link, where expert-cache misses cross PCIe on every token. A wider link
   moves the offloaded rows.
+
+### Hyperflare (Flare)
+
+[`NVIDIA/hyperflare-inference`](https://github.com/NVIDIA/hyperflare-inference) —
+an NVIDIA research prototype, Apache-2.0. The project is split in two: Ignition,
+a Python preparation library, loads checkpoints, autotunes FlashInfer/b12x
+kernels, compiles complete forwards, captures CUDA graphs, and exports a runtime
+core; Helios, a Rust runtime, serves that core without Python, runtime
+compilation, or steady-state GPU allocation. Official model recipes live in a
+separate repository,
+[`local-inference-lab/hyperflare-recipes`](https://github.com/local-inference-lab/hyperflare-recipes).
+
+Targets SM103, SM120 and SM121 — Blackwell-generation parts — with SM120
+covering desktop Blackwell cards such as the RTX 50 series and SM121 the GB10
+in DGX Spark and RTX Spark N1X. A core is tied to its architecture, GPU count,
+tensor-parallel size and declared capacities, and preparation must run against
+the same hardware class: an SM120 core does not satisfy SM121.
+
+The model surface is a recipe list rather than a general loader: Qwen3.8
+Flash-Next and Qwen3.8-27B, DeepSeek V4 and V4.1, GLM 5.3, Kimi K3/K3.1,
+MiniMax M3.1, MiMo V2.6, Step-5, Inkling 2, Gemma 4, Nemotron and Muse Spark.
+It loads its own `.safetensors` runtime core, signed and publisher-trusted,
+built from NVIDIA's NVFP4/QAD checkpoints rather than GGUF or EXL3. Distribution
+is source plus prebuilt `flare` binaries for Linux and Windows on x86-64 and
+ARM64, a Dockerfile, and a Windows desktop client.
+
+Strengths:
+
+- **The preparation/serving split is the product.** Tuning, compilation and
+  graph capture happen once at export; the serving process is a small Rust
+  runtime that never calls back into Python and allocates no GPU storage in
+  steady state. Requests outside the prepared capacities fail admission rather
+  than falling onto a slow path.
+- **Conversation state is an explicit contract.** KV pages, recurrent matrices,
+  selector keys, convolution and n-gram histories and saved hidden state belong
+  to a declared checkpoint, so prefix reuse, branching, speculative rollback
+  and offload preserve the whole state rather than just token positions.
+- **Tiered prefix cache with a shared manager.** Host-memory and disk stores use
+  the same checkpoint interface, and the Selene manager lets independent Flare
+  instances share records through their own service.
+- **Multi-host tensor parallelism is in scope.** Two to four DGX Sparks can
+  serve one model over their ConnectX-7 ports with a prepared RoCE collective;
+  Orbit places cores and supervises ranks across the hosts. Single-host TP runs
+  every rank in one process.
+- **Agent-workload behavior is implemented in the runtime**, including tool
+  result append to an existing conversation, shared-prefix branches, image
+  inputs, and MTP or DFlash2 speculation.
+
+Limits that matter for comparison:
+
+- It is a research prototype and, in its own terms, not a vLLM replacement.
+  Model and hardware coverage are deliberately narrow.
+- There is no interchangeable compute backend, no CPU path, and no eager
+  serving fallback. `debug-serve` is diagnostic only and explicitly not for
+  performance comparisons.
+- Changing prepared kernels or capacities requires a new export, and the
+  preparation toolchain (CUDA PyTorch, FlashInfer, b12x) is a real installation,
+  not a single binary. The prebuilt binaries serve cores; they do not make them.
+- Multi-host mode is tensor parallelism over NVIDIA's own collective, not
+  general cluster orchestration or elasticity.
+- On DGX Spark, host memory and GPU memory are one physical budget, so a
+  host-side cache tier buys no extra capacity there.
 
 ### CapyFlash
 
