@@ -1,0 +1,1389 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-25",
+  "model": "Qwen3.8-Flash-Next",
+  "currency": "USD",
+  "sources": {
+    "model": {
+      "title": "Qwen official model card",
+      "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next"
+    },
+    "strata": {
+      "title": "Strata model and memory guide",
+      "url": "https://github.com/Niko1221/Strata/blob/main/docs/MODELS.md"
+    },
+    "strata-detail": {
+      "title": "Strata implementation details",
+      "url": "https://github.com/Niko1221/Strata/blob/main/docs/DETAILS.md"
+    },
+    "sweep": {
+      "title": "Strata same-host NVIDIA sweep (5950X, IQ3_S)",
+      "url": "https://github.com/Niko1221/Strata/issues/2314"
+    },
+    "xeon5060": {
+      "title": "Single Xeon E5 v4, dual 5060 Ti 16GB, Strata",
+      "url": "https://github.com/Niko1221/Strata/pull/508"
+    },
+    "3060": {
+      "title": "RTX 3060 Strata report",
+      "url": "https://github.com/Niko1221/Strata/blob/main/docs/bench-results/2026-10-09-community-rtx-3060-0141/README.md"
+    },
+    "9070": {
+      "title": "RX 9070 Strata report",
+      "url": "https://github.com/Niko1221/Strata/blob/main/docs/bench-results/2026-10-10-community-rx-9070/README.md"
+    },
+    "xtx": {
+      "title": "7900 XTX Strata 0.2.20 report",
+      "url": "https://github.com/Niko1221/Strata/issues/6531"
+    },
+    "arc-a750": {
+      "title": "Strata Intel report",
+      "url": "https://github.com/Niko1221/Strata/blob/main/docs/INTEL.md"
+    },
+    "arc-b580": {
+      "title": "B580 Windows community report",
+      "url": "https://github.com/Niko1221/Strata/issues/1552"
+    },
+    "arc-pro": {
+      "title": "Intel Pro higher-precision reports",
+      "url": "https://github.com/Niko1221/Strata/issues/6413"
+    },
+    "qengine": {
+      "title": "QEngine repository",
+      "url": "https://github.com/bpx03/QEngine"
+    },
+    "qengine-test": {
+      "title": "Independent dual-3090 QEngine result",
+      "url": "https://github.com/noonghunna/club-3090/issues/2103"
+    },
+    "capy": {
+      "title": "capy-flash engine and developer tests",
+      "url": "https://github.com/ValerioDolci/capy-flash"
+    },
+    "capy-rome": {
+      "title": "Dual-5080 EPYC 7F52 test",
+      "url": "https://github.com/ValerioDolci/capy-flash/issues/11"
+    },
+    "radiance": {
+      "title": "Radiance documentation",
+      "url": "https://radiance.stilldeadco.de/docs/"
+    },
+    "radiance-xeon": {
+      "title": "Dual R9700, E5-2686 v4 historical test",
+      "url": "https://lcz.me/topic/2554"
+    },
+    "radiance-link": {
+      "title": "Radiance 9070 XT PCIe-width experiment",
+      "url": "https://www.reddit.com/r/LocalLLM/comments/1xg8xwh/comment/19srh6maq0kw3/"
+    },
+    "radiance-changelog": {
+      "title": "Radiance release/pack changes",
+      "url": "https://radiance.stilldeadco.de/changelog/"
+    },
+    "halogen": {
+      "title": "Framework community Strix Halo benchmarks",
+      "url": "https://community.frame.work/t/strix-halo-inference-engines-measured-on-one-box-halogen-hipengine-hrx-vs-llama-cpp-vulkan-plus-inkling-2-mini-and-gemma-4/86470"
+    },
+    "omlx": {
+      "title": "oMLX M5 Max 128GB oQ4e-MTP 2026-11-25",
+      "url": "https://omlx.ai/benchmarks/performance/u49mh3ed"
+    },
+    "kyojin": {
+      "title": "Kyojin benchmarks",
+      "url": "https://github.com/Yamz-Labs/kyojin/blob/main/doc/benchmarks.md"
+    },
+    "gufo": {
+      "title": "Gufo Flash-Next benchmarks",
+      "url": "https://github.com/gufo-org/gufo/blob/main/docs/internal/models/qwen3.8-flash-next/BENCHMARKS.md"
+    },
+    "mlx-serve": {
+      "title": "mlx-serve benchmarks",
+      "url": "https://github.com/ddalcu/mlx-serve/blob/main/benchmarks.md"
+    },
+    "infernix": {
+      "title": "Infernix single-5090 engine comparisons",
+      "url": "https://github.com/wallawalla47/infernix"
+    },
+    "basalt": {
+      "title": "Basalt",
+      "url": "https://github.com/jesdga95/basalt"
+    },
+    "review": {
+      "title": "Original all-in-one YouTube comparison (not fetched in prior research)",
+      "url": "https://www.youtube.com/watch?v=dkITChVXii0"
+    },
+    "xeon-listing": {
+      "title": "Xeon E5-2686 v4 128GB workstation asking price",
+      "url": "https://www.ebay.com/itm/860026122383"
+    },
+    "rome-listing": {
+      "title": "MZ32-AR0 + EPYC 7452 listing",
+      "url": "https://www.ebay.com/itm/137144865938"
+    },
+    "mzr3": {
+      "title": "MZ31-AR0 PCIe 3.0 motherboard specs",
+      "url": "https://www.gigabyte.com/Enterprise/Server-Motherboard/MZ31-AR0-rev-2x"
+    },
+    "mzr4": {
+      "title": "MZ32-AR0 motherboard specs",
+      "url": "https://www.gigabyte.com/Enterprise/Server-Motherboard/MZ32-AR0-rev-1x"
+    },
+    "ram-listing": {
+      "title": "8x16GB DDR4-2666 RDIMM kit",
+      "url": "https://www.ebay.com/itm/840161814306"
+    },
+    "numa": {
+      "title": "Dual Xeon STREAM bandwidth report",
+      "url": "https://superuser.com/questions/1815148/expected-results-of-a-stream-memory-bandwidth-benchmark"
+    },
+    "ram-bandwidth": {
+      "title": "Strata quantization and bandwidth guide",
+      "url": "https://github.com/Niko1221/Strata/blob/main/docs/QUANTS.md"
+    },
+    "xeon3090ti": {
+      "title": "Strata dual Xeon 3090 Ti agent workload",
+      "url": "https://github.com/Niko1221/Strata/pull/674"
+    },
+    "share": {
+      "title": "Original shared ChatGPT conversation (fetch failed in this session)",
+      "url": "https://chatgpt.com/share/6b06f534-b464-83e8-b0eb-5c3350543951"
+    }
+  },
+  "builds": [
+    {
+      "id": "xeon-a750",
+      "name": "Xeon + Arc A750",
+      "engine": "Strata",
+      "architecture": "Intel Alchemist",
+      "vramGB": 8,
+      "ramGB": 128,
+      "costUSD": 700,
+      "prefill": 140.0,
+      "decode": 16.0,
+      "prefillRange": [
+        80,
+        200
+      ],
+      "decodeRange": [
+        12,
+        20
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "arc-a750"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": false
+    },
+    {
+      "id": "xeon-b580",
+      "name": "Xeon + Arc B580",
+      "engine": "Strata",
+      "architecture": "Intel Battlemage",
+      "vramGB": 12,
+      "ramGB": 128,
+      "costUSD": 850,
+      "prefill": 225.0,
+      "decode": 20.0,
+      "prefillRange": [
+        100,
+        350
+      ],
+      "decodeRange": [
+        15,
+        25
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "arc-b580"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": false
+    },
+    {
+      "id": "xeon-2070s",
+      "name": "Xeon + RTX 2070S",
+      "engine": "Strata",
+      "architecture": "Turing",
+      "vramGB": 8,
+      "ramGB": 128,
+      "costUSD": 750,
+      "prefill": 240.0,
+      "decode": 36.0,
+      "prefillRange": [
+        180,
+        300
+      ],
+      "decodeRange": [
+        30,
+        42
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "sweep"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": false
+    },
+    {
+      "id": "xeon-3060",
+      "name": "Xeon + RTX 3060",
+      "engine": "Strata",
+      "architecture": "Ampere",
+      "vramGB": 12,
+      "ramGB": 128,
+      "costUSD": 900,
+      "prefill": 800.0,
+      "decode": 35.0,
+      "prefillRange": [
+        600,
+        1000
+      ],
+      "decodeRange": [
+        25,
+        45
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "3060"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": false
+    },
+    {
+      "id": "xeon-3080",
+      "name": "Xeon + RTX 3080",
+      "engine": "Strata",
+      "architecture": "Ampere",
+      "vramGB": 10,
+      "ramGB": 128,
+      "costUSD": 1150,
+      "prefill": 1250,
+      "decode": 58,
+      "prefillRange": [
+        900,
+        1600
+      ],
+      "decodeRange": [
+        45,
+        70
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "sweep"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": true
+    },
+    {
+      "id": "xeon-9060xt",
+      "name": "Xeon + RX 9060 XT",
+      "engine": "Strata",
+      "architecture": "RDNA4",
+      "vramGB": 16,
+      "ramGB": 128,
+      "costUSD": 1200,
+      "prefill": 700.0,
+      "decode": 42.5,
+      "prefillRange": [
+        400,
+        1000
+      ],
+      "decodeRange": [
+        35,
+        50
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "strata"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": false
+    },
+    {
+      "id": "xeon-5060ti",
+      "name": "Xeon + RTX 5060 Ti",
+      "engine": "Strata",
+      "architecture": "Blackwell",
+      "vramGB": 16,
+      "ramGB": 128,
+      "costUSD": 1400,
+      "prefill": 1150,
+      "decode": 65,
+      "prefillRange": [
+        600,
+        1700
+      ],
+      "decodeRange": [
+        45,
+        80
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "xeon5060"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": true
+    },
+    {
+      "id": "xeon-9070",
+      "name": "Xeon + RX 9070",
+      "engine": "Strata",
+      "architecture": "RDNA4",
+      "vramGB": 16,
+      "ramGB": 128,
+      "costUSD": 1450,
+      "prefill": 900.0,
+      "decode": 55.0,
+      "prefillRange": [
+        600,
+        1200
+      ],
+      "decodeRange": [
+        45,
+        65
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "9070"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": false
+    },
+    {
+      "id": "xeon-9070xt",
+      "name": "Xeon + RX 9070 XT",
+      "engine": "Strata",
+      "architecture": "RDNA4",
+      "vramGB": 16,
+      "ramGB": 128,
+      "costUSD": 1550,
+      "prefill": 1100.0,
+      "decode": 62.5,
+      "prefillRange": [
+        700,
+        1500
+      ],
+      "decodeRange": [
+        50,
+        75
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "9070",
+        "radiance-link"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": false
+    },
+    {
+      "id": "xeon-7900xtx",
+      "name": "Xeon + RX 7900 XTX",
+      "engine": "Strata",
+      "architecture": "RDNA3",
+      "vramGB": 24,
+      "ramGB": 128,
+      "costUSD": 2000,
+      "prefill": 2200.0,
+      "decode": 75.0,
+      "prefillRange": [
+        1600,
+        2800
+      ],
+      "decodeRange": [
+        60,
+        90
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "xtx"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": false
+    },
+    {
+      "id": "xeon-4080s",
+      "name": "Xeon + RTX 4080S",
+      "engine": "Strata",
+      "architecture": "Ada",
+      "vramGB": 16,
+      "ramGB": 128,
+      "costUSD": 2050,
+      "prefill": 2400,
+      "decode": 85,
+      "prefillRange": [
+        1800,
+        3000
+      ],
+      "decodeRange": [
+        70,
+        100
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "sweep"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": true
+    },
+    {
+      "id": "xeon-3090",
+      "name": "Xeon + RTX 3090",
+      "engine": "Strata",
+      "architecture": "Ampere",
+      "vramGB": 24,
+      "ramGB": 128,
+      "costUSD": 2350,
+      "prefill": 1850.0,
+      "decode": 77.5,
+      "prefillRange": [
+        1200,
+        2500
+      ],
+      "decodeRange": [
+        60,
+        95
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "sweep",
+        "xeon3090ti"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": false
+    },
+    {
+      "id": "xeon-5080",
+      "name": "Xeon + RTX 5080",
+      "engine": "Strata",
+      "architecture": "Blackwell",
+      "vramGB": 16,
+      "ramGB": 128,
+      "costUSD": 2550,
+      "prefill": 2500.0,
+      "decode": 95.0,
+      "prefillRange": [
+        1800,
+        3200
+      ],
+      "decodeRange": [
+        80,
+        110
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "sweep"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": false
+    },
+    {
+      "id": "xeon-2x5060ti",
+      "name": "Xeon + 2×5060 Ti",
+      "engine": "Strata",
+      "architecture": "Blackwell",
+      "vramGB": 32,
+      "ramGB": 128,
+      "costUSD": 2250,
+      "prefill": 2087,
+      "decode": 86.5,
+      "prefillRange": [
+        2087,
+        2087
+      ],
+      "decodeRange": [
+        86.5,
+        86.5
+      ],
+      "evidence": "measured-anchor",
+      "quant": "IQ3-class",
+      "sources": [
+        "xeon5060"
+      ],
+      "notes": "Measured on E5-2690 v4, 128GB DDR4-2133, IQ3_XXS, 32K prompt; price estimated.",
+      "originalSimulator": true
+    },
+    {
+      "id": "rome-2x5060ti",
+      "name": "Rome + 2×5060 Ti",
+      "engine": "Strata",
+      "architecture": "Blackwell",
+      "vramGB": 32,
+      "ramGB": 128,
+      "costUSD": 3050,
+      "prefill": 2750.0,
+      "decode": 97.5,
+      "prefillRange": [
+        2000,
+        3500
+      ],
+      "decodeRange": [
+        80,
+        115
+      ],
+      "evidence": "estimate",
+      "quant": "IQ3-class",
+      "sources": [
+        "xeon5060"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": false
+    },
+    {
+      "id": "rome-2x5070ti",
+      "name": "Rome + 2×5070 Ti",
+      "engine": "capy-flash",
+      "architecture": "Blackwell",
+      "vramGB": 32,
+      "ramGB": 128,
+      "costUSD": 4250,
+      "prefill": 4250,
+      "decode": 140,
+      "prefillRange": [
+        3500,
+        5000
+      ],
+      "decodeRange": [
+        120,
+        160
+      ],
+      "evidence": "estimate",
+      "quant": "NVFP4",
+      "sources": [
+        "capy",
+        "capy-rome"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": true
+    },
+    {
+      "id": "rome-2x5080",
+      "name": "Rome + 2×5080",
+      "engine": "capy-flash",
+      "architecture": "Blackwell",
+      "vramGB": 32,
+      "ramGB": 128,
+      "costUSD": 5350,
+      "prefill": 5000.0,
+      "decode": 145.0,
+      "prefillRange": [
+        4000,
+        6000
+      ],
+      "decodeRange": [
+        130,
+        160
+      ],
+      "evidence": "estimate",
+      "quant": "NVFP4",
+      "sources": [
+        "capy-rome"
+      ],
+      "notes": "Engineering estimate transferred from related results; not a benchmark of this exact build.",
+      "originalSimulator": false
+    },
+    {
+      "id": "2x3090",
+      "name": "2×3090 / QEngine",
+      "engine": "QEngine",
+      "architecture": "Ampere",
+      "vramGB": 48,
+      "ramGB": 128,
+      "costUSD": 4950,
+      "prefill": 4800,
+      "decode": 218,
+      "prefillRange": [
+        4400,
+        5400
+      ],
+      "decodeRange": [
+        203,
+        234
+      ],
+      "evidence": "measured-other-host",
+      "quant": "not controlled",
+      "sources": [
+        "qengine-test"
+      ],
+      "notes": "Measured on Threadripper 3970X, custom INT4/INT8, NVLink and patched P2P; Rome budget is NOT that exact host. Prose/code decode and context lengths differ.",
+      "originalSimulator": true
+    },
+    {
+      "id": "xeon-2xr9700",
+      "name": "Xeon + 2×R9700",
+      "engine": "Radiance",
+      "architecture": "RDNA4",
+      "vramGB": 64,
+      "ramGB": 256,
+      "costUSD": 5000,
+      "prefill": 3800,
+      "decode": 155,
+      "prefillRange": [
+        3800,
+        3800
+      ],
+      "decodeRange": [
+        150,
+        158
+      ],
+      "evidence": "historical-anchor",
+      "quant": "not controlled",
+      "sources": [
+        "radiance-xeon",
+        "radiance-changelog"
+      ],
+      "notes": "Historical Radiance 1.11, FP8/IQ4R, 247GiB RAM, MTP and lossy prefill option. New pack requires retest.",
+      "originalSimulator": true
+    },
+    {
+      "id": "strix",
+      "name": "Strix Halo 128GB",
+      "engine": "Halogen",
+      "architecture": "RDNA3.5",
+      "vramGB": null,
+      "ramGB": 128,
+      "costUSD": 3100,
+      "prefill": 1700,
+      "decode": 58,
+      "prefillRange": [
+        1300,
+        2100
+      ],
+      "decodeRange": [
+        45,
+        70
+      ],
+      "evidence": "estimate",
+      "quant": "4-bit class",
+      "sources": [
+        "halogen",
+        "kyojin",
+        "gufo"
+      ],
+      "notes": "Prior representative range; quantization and workload differ from discrete builds.",
+      "originalSimulator": true
+    },
+    {
+      "id": "m5max",
+      "name": "M5 Max 128GB",
+      "engine": "oMLX",
+      "architecture": "Apple M5 Max",
+      "vramGB": null,
+      "ramGB": 128,
+      "costUSD": 5100,
+      "prefill": 3000,
+      "decode": 82,
+      "prefillRange": [
+        2600,
+        3358
+      ],
+      "decodeRange": [
+        76,
+        88
+      ],
+      "evidence": "measured-anchor",
+      "quant": "oQ4e-MTP",
+      "sources": [
+        "omlx"
+      ],
+      "notes": "Code benchmark 4-bit oQ4e-MTP; fixed representative rates retained from chat.",
+      "originalSimulator": true
+    },
+    {
+      "id": "spark",
+      "name": "DGX Spark 128GB",
+      "engine": "vLLM / MTP",
+      "architecture": "GB10 Blackwell",
+      "vramGB": null,
+      "ramGB": 128,
+      "costUSD": 6950,
+      "prefill": 900,
+      "decode": 40,
+      "prefillRange": [
+        600,
+        1100
+      ],
+      "decodeRange": [
+        30,
+        45
+      ],
+      "evidence": "estimate",
+      "quant": "not controlled",
+      "sources": [
+        "review"
+      ],
+      "notes": "Prior conversation estimate; exact review not retrievable. Requires verification.",
+      "originalSimulator": true
+    }
+  ],
+  "observations": [
+    {
+      "id": "sweep-rtx-2070-super",
+      "host": "Ryzen 5950X / 128GB DDR4",
+      "gpu": "RTX 2070 Super",
+      "engine": "Strata",
+      "version": "0.1.43.1",
+      "quant": "IQ3_S",
+      "contextTokens": 32768,
+      "prefill": 258,
+      "decode": 41.8,
+      "source": "sweep",
+      "notes": "Same-host historical comparison; tail skipping unclear.",
+      "workload": "32K workload"
+    },
+    {
+      "id": "sweep-rtx-3080",
+      "host": "Ryzen 5950X / 128GB DDR4",
+      "gpu": "RTX 3080",
+      "engine": "Strata",
+      "version": "0.1.43.1",
+      "quant": "IQ3_S",
+      "contextTokens": 32768,
+      "prefill": 1530,
+      "decode": 64.8,
+      "source": "sweep",
+      "notes": "Same-host historical comparison; tail skipping unclear.",
+      "workload": "32K workload"
+    },
+    {
+      "id": "sweep-rtx-4080-super",
+      "host": "Ryzen 5950X / 128GB DDR4",
+      "gpu": "RTX 4080 Super",
+      "engine": "Strata",
+      "version": "0.1.43.1",
+      "quant": "IQ3_S",
+      "contextTokens": 32768,
+      "prefill": 3044,
+      "decode": 90.2,
+      "source": "sweep",
+      "notes": "Same-host historical comparison; tail skipping unclear.",
+      "workload": "32K workload"
+    },
+    {
+      "id": "sweep-rtx-5080",
+      "host": "Ryzen 5950X / 128GB DDR4",
+      "gpu": "RTX 5080",
+      "engine": "Strata",
+      "version": "0.1.43.1",
+      "quant": "IQ3_S",
+      "contextTokens": 32768,
+      "prefill": 3195,
+      "decode": 105,
+      "source": "sweep",
+      "notes": "Same-host historical comparison; tail skipping unclear.",
+      "workload": "32K workload"
+    },
+    {
+      "id": "xeon-dual5060-4096",
+      "host": "E5-2690 v4 / 128GB DDR4-2133",
+      "gpu": "2× RTX 5060 Ti 16GB",
+      "engine": "Strata",
+      "version": "0.1.39",
+      "quant": "IQ3_XXS",
+      "contextTokens": 4096,
+      "prefill": 911,
+      "decode": 84.8,
+      "source": "xeon5060",
+      "notes": "Warmed expert cache; 256-token outputs.",
+      "workload": "synthetic code explanation"
+    },
+    {
+      "id": "xeon-dual5060-32768",
+      "host": "E5-2690 v4 / 128GB DDR4-2133",
+      "gpu": "2× RTX 5060 Ti 16GB",
+      "engine": "Strata",
+      "version": "0.1.39",
+      "quant": "IQ3_XXS",
+      "contextTokens": 32768,
+      "prefill": 2087,
+      "decode": 86.5,
+      "source": "xeon5060",
+      "notes": "Warmed expert cache; 256-token outputs.",
+      "workload": "synthetic code explanation"
+    },
+    {
+      "id": "xeon-dual5060-131072",
+      "host": "E5-2690 v4 / 128GB DDR4-2133",
+      "gpu": "2× RTX 5060 Ti 16GB",
+      "engine": "Strata",
+      "version": "0.1.39",
+      "quant": "IQ3_XXS",
+      "contextTokens": 131072,
+      "prefill": 2440,
+      "decode": 83.8,
+      "source": "xeon5060",
+      "notes": "Warmed expert cache; 256-token outputs.",
+      "workload": "synthetic code explanation"
+    },
+    {
+      "id": "m5-1024",
+      "host": "M5 Max 40c / 128GB",
+      "gpu": "integrated",
+      "engine": "oMLX",
+      "version": "0.8.3",
+      "quant": "oQ4e-MTP",
+      "contextTokens": 1024,
+      "prefill": 1142,
+      "decode": 81,
+      "source": "omlx",
+      "notes": "8-bit TurboQuant KV, Lightning MTP, INT8 activation prefill; 195K mapped to 199680 tokens.",
+      "workload": "Code (Python)"
+    },
+    {
+      "id": "m5-4096",
+      "host": "M5 Max 40c / 128GB",
+      "gpu": "integrated",
+      "engine": "oMLX",
+      "version": "0.8.3",
+      "quant": "oQ4e-MTP",
+      "contextTokens": 4096,
+      "prefill": 2250,
+      "decode": 87.7,
+      "source": "omlx",
+      "notes": "8-bit TurboQuant KV, Lightning MTP, INT8 activation prefill; 195K mapped to 199680 tokens.",
+      "workload": "Code (Python)"
+    },
+    {
+      "id": "m5-8192",
+      "host": "M5 Max 40c / 128GB",
+      "gpu": "integrated",
+      "engine": "oMLX",
+      "version": "0.8.3",
+      "quant": "oQ4e-MTP",
+      "contextTokens": 8192,
+      "prefill": 2829,
+      "decode": 88.3,
+      "source": "omlx",
+      "notes": "8-bit TurboQuant KV, Lightning MTP, INT8 activation prefill; 195K mapped to 199680 tokens.",
+      "workload": "Code (Python)"
+    },
+    {
+      "id": "m5-16384",
+      "host": "M5 Max 40c / 128GB",
+      "gpu": "integrated",
+      "engine": "oMLX",
+      "version": "0.8.3",
+      "quant": "oQ4e-MTP",
+      "contextTokens": 16384,
+      "prefill": 3296,
+      "decode": 88,
+      "source": "omlx",
+      "notes": "8-bit TurboQuant KV, Lightning MTP, INT8 activation prefill; 195K mapped to 199680 tokens.",
+      "workload": "Code (Python)"
+    },
+    {
+      "id": "m5-32768",
+      "host": "M5 Max 40c / 128GB",
+      "gpu": "integrated",
+      "engine": "oMLX",
+      "version": "0.8.3",
+      "quant": "oQ4e-MTP",
+      "contextTokens": 32768,
+      "prefill": 3358,
+      "decode": 86.2,
+      "source": "omlx",
+      "notes": "8-bit TurboQuant KV, Lightning MTP, INT8 activation prefill; 195K mapped to 199680 tokens.",
+      "workload": "Code (Python)"
+    },
+    {
+      "id": "m5-65536",
+      "host": "M5 Max 40c / 128GB",
+      "gpu": "integrated",
+      "engine": "oMLX",
+      "version": "0.8.3",
+      "quant": "oQ4e-MTP",
+      "contextTokens": 65536,
+      "prefill": 3330,
+      "decode": 80.9,
+      "source": "omlx",
+      "notes": "8-bit TurboQuant KV, Lightning MTP, INT8 activation prefill; 195K mapped to 199680 tokens.",
+      "workload": "Code (Python)"
+    },
+    {
+      "id": "m5-131072",
+      "host": "M5 Max 40c / 128GB",
+      "gpu": "integrated",
+      "engine": "oMLX",
+      "version": "0.8.3",
+      "quant": "oQ4e-MTP",
+      "contextTokens": 131072,
+      "prefill": 3234,
+      "decode": 76.4,
+      "source": "omlx",
+      "notes": "8-bit TurboQuant KV, Lightning MTP, INT8 activation prefill; 195K mapped to 199680 tokens.",
+      "workload": "Code (Python)"
+    },
+    {
+      "id": "m5-199680",
+      "host": "M5 Max 40c / 128GB",
+      "gpu": "integrated",
+      "engine": "oMLX",
+      "version": "0.8.3",
+      "quant": "oQ4e-MTP",
+      "contextTokens": 199680,
+      "prefill": 3097,
+      "decode": 48.6,
+      "source": "omlx",
+      "notes": "8-bit TurboQuant KV, Lightning MTP, INT8 activation prefill; 195K mapped to 199680 tokens. Context label 195K; token count inferred from displayed label, verify exact count.",
+      "workload": "Code (Python)"
+    },
+    {
+      "id": "radiance-pcie-x16",
+      "host": "Same host (details not archived)",
+      "gpu": "RX 9070 XT",
+      "engine": "Radiance",
+      "version": null,
+      "quant": "not recorded",
+      "contextTokens": 8192,
+      "prefill": 1857,
+      "decode": 41.6,
+      "source": "radiance-link",
+      "notes": "PCIe 4.0 x16; same GPU and host.",
+      "workload": "not specified"
+    },
+    {
+      "id": "radiance-pcie-x8",
+      "host": "Same host (details not archived)",
+      "gpu": "RX 9070 XT",
+      "engine": "Radiance",
+      "version": null,
+      "quant": "not recorded",
+      "contextTokens": 8192,
+      "prefill": 924,
+      "decode": 19.4,
+      "source": "radiance-link",
+      "notes": "PCIe 4.0 x8; same GPU and host.",
+      "workload": "not specified"
+    },
+    {
+      "id": "radiance-pcie-x4",
+      "host": "Same host (details not archived)",
+      "gpu": "RX 9070 XT",
+      "engine": "Radiance",
+      "version": null,
+      "quant": "not recorded",
+      "contextTokens": 8192,
+      "prefill": 461,
+      "decode": 10.3,
+      "source": "radiance-link",
+      "notes": "PCIe 4.0 x4; same GPU and host.",
+      "workload": "not specified"
+    },
+    {
+      "id": "xtx-default",
+      "host": "8700G / 64GB",
+      "gpu": "RX 7900 XTX",
+      "engine": "Strata",
+      "version": "0.2.20",
+      "quant": "IQ3_S",
+      "contextTokens": 32768,
+      "prefill": 2575,
+      "decode": 71.6,
+      "source": "xtx",
+      "notes": "DFlash2 default settings.",
+      "workload": "not specified"
+    },
+    {
+      "id": "xtx-tuned",
+      "host": "8700G / 64GB",
+      "gpu": "RX 7900 XTX",
+      "engine": "Strata",
+      "version": "0.2.20",
+      "quant": "IQ3_S",
+      "contextTokens": 32768,
+      "prefill": 2911,
+      "decode": 85.8,
+      "source": "xtx",
+      "notes": "Tuning changed numerical behavior; limited validation.",
+      "workload": "not specified"
+    },
+    {
+      "id": "9070-128k",
+      "host": "5800X3D / 64GB DDR4",
+      "gpu": "RX 9070",
+      "engine": "Strata",
+      "version": null,
+      "quant": "IQ3_XXS",
+      "contextTokens": 131072,
+      "prefill": 804,
+      "decode": 58,
+      "source": "9070",
+      "notes": "Approximate rates from conversation; inspect original raw data.",
+      "workload": "not specified"
+    },
+    {
+      "id": "arc-a750",
+      "host": "5600X / 64GB",
+      "gpu": "Arc A750",
+      "engine": "Strata",
+      "version": null,
+      "quant": "IQ3_XXS",
+      "contextTokens": 4096,
+      "prefill": 110,
+      "decode": 18.7,
+      "source": "arc-a750",
+      "notes": "Approximate community result.",
+      "workload": "not specified"
+    },
+    {
+      "id": "qengine-prose",
+      "host": "Threadripper 3970X / ~152GiB",
+      "gpu": "2× RTX 3090",
+      "engine": "QEngine",
+      "version": "1.3.6",
+      "quant": "custom INT4/INT8",
+      "contextTokens": null,
+      "prefill": null,
+      "decode": 203,
+      "source": "qengine-test",
+      "notes": "NVLink and patched P2P; 260W per card.",
+      "workload": "prose"
+    },
+    {
+      "id": "qengine-code",
+      "host": "Threadripper 3970X / ~152GiB",
+      "gpu": "2× RTX 3090",
+      "engine": "QEngine",
+      "version": "1.3.6",
+      "quant": "custom INT4/INT8",
+      "contextTokens": null,
+      "prefill": null,
+      "decode": 234,
+      "source": "qengine-test",
+      "notes": "NVLink and patched P2P; 260W per card.",
+      "workload": "code"
+    },
+    {
+      "id": "qengine-pp-10240",
+      "host": "Threadripper 3970X / ~152GiB",
+      "gpu": "2× RTX 3090",
+      "engine": "QEngine",
+      "version": "1.3.6",
+      "quant": "custom INT4/INT8",
+      "contextTokens": 10240,
+      "prefill": 4370,
+      "decode": null,
+      "source": "qengine-test",
+      "notes": "Rounded context length from report; decode not paired with this PP.",
+      "workload": "not specified"
+    },
+    {
+      "id": "qengine-pp-92160",
+      "host": "Threadripper 3970X / ~152GiB",
+      "gpu": "2× RTX 3090",
+      "engine": "QEngine",
+      "version": "1.3.6",
+      "quant": "custom INT4/INT8",
+      "contextTokens": 92160,
+      "prefill": 5440,
+      "decode": null,
+      "source": "qengine-test",
+      "notes": "Rounded context length from report; decode not paired with this PP.",
+      "workload": "not specified"
+    },
+    {
+      "id": "capy-dual5070ti",
+      "host": "Ryzen 9900X / 96GB DDR5",
+      "gpu": "2× RTX 5070 Ti",
+      "engine": "capy-flash",
+      "version": null,
+      "quant": "NVFP4",
+      "contextTokens": 56320,
+      "prefill": 4830,
+      "decode": 155,
+      "source": "capy",
+      "notes": "Developer agent replay; rounded context.",
+      "workload": "agent replay"
+    },
+    {
+      "id": "capy-dual5080",
+      "host": "EPYC 7F52 / 256GB DDR4-3200",
+      "gpu": "2× RTX 5080",
+      "engine": "capy-flash",
+      "version": null,
+      "quant": "NVFP4",
+      "contextTokens": 134144,
+      "prefill": 5540,
+      "decode": 142.5,
+      "source": "capy-rome",
+      "notes": "Decode midpoint of reported 141–144; context approximate.",
+      "workload": "agent replay"
+    },
+    {
+      "id": "radiance-xeon",
+      "host": "E5-2686 v4 / 247GiB",
+      "gpu": "2× R9700",
+      "engine": "Radiance",
+      "version": "1.11",
+      "quant": "FP8/IQ4R",
+      "contextTokens": 38912,
+      "prefill": 3800,
+      "decode": 155,
+      "source": "radiance-xeon",
+      "notes": "Historical pack; warm placement, MTP, lossy prefill; approximate.",
+      "workload": "not specified"
+    },
+    {
+      "id": "halogen-prose",
+      "host": "Strix Halo 395 / 128GB",
+      "gpu": "integrated",
+      "engine": "Halogen",
+      "version": null,
+      "quant": "ht43",
+      "contextTokens": null,
+      "prefill": 2000,
+      "decode": 65.8,
+      "source": "halogen",
+      "notes": "Approximate prefill from same report; not guaranteed same context.",
+      "workload": "prose"
+    },
+    {
+      "id": "halogen-code",
+      "host": "Strix Halo 395 / 128GB",
+      "gpu": "integrated",
+      "engine": "Halogen",
+      "version": null,
+      "quant": "ht43",
+      "contextTokens": null,
+      "prefill": null,
+      "decode": 100.6,
+      "source": "halogen",
+      "notes": "Speculative workload sensitivity.",
+      "workload": "code"
+    }
+  ],
+  "gpus": [
+    {
+      "name": "RTX 2070 Super",
+      "architecture": "Turing",
+      "vramGB": 8,
+      "bandwidthGBs": 448,
+      "pcie": "3x16",
+      "askingUSD": 225,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RTX 3060",
+      "architecture": "Ampere",
+      "vramGB": 12,
+      "bandwidthGBs": 360,
+      "pcie": "4x16",
+      "askingUSD": 325,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RTX 3080",
+      "architecture": "Ampere",
+      "vramGB": 10,
+      "bandwidthGBs": 760,
+      "pcie": "4x16",
+      "askingUSD": 465,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RTX 3090",
+      "architecture": "Ampere",
+      "vramGB": 24,
+      "bandwidthGBs": 936,
+      "pcie": "4x16",
+      "askingUSD": 1725,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RTX 4060 Ti",
+      "architecture": "Ada",
+      "vramGB": 16,
+      "bandwidthGBs": 288,
+      "pcie": "4x8",
+      "askingUSD": 737.5,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RTX 4080 Super",
+      "architecture": "Ada",
+      "vramGB": 16,
+      "bandwidthGBs": 736,
+      "pcie": "4x16",
+      "askingUSD": 1400,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RTX 5060 Ti",
+      "architecture": "Blackwell",
+      "vramGB": 16,
+      "bandwidthGBs": 448,
+      "pcie": "5x8",
+      "askingUSD": 775,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RTX 5070",
+      "architecture": "Blackwell",
+      "vramGB": 12,
+      "bandwidthGBs": 672,
+      "pcie": "5x16",
+      "askingUSD": null,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RTX 5070 Ti",
+      "architecture": "Blackwell",
+      "vramGB": 16,
+      "bandwidthGBs": 896,
+      "pcie": "5x16",
+      "askingUSD": 1375,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RTX 5080",
+      "architecture": "Blackwell",
+      "vramGB": 16,
+      "bandwidthGBs": 960,
+      "pcie": "5x16",
+      "askingUSD": 1900,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RTX 5090",
+      "architecture": "Blackwell",
+      "vramGB": 32,
+      "bandwidthGBs": 1792,
+      "pcie": "5x16",
+      "askingUSD": 6325,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live. 1792 GB/s is nominal reference specification; not a measured bandwidth."
+    },
+    {
+      "name": "RX 7900 XTX",
+      "architecture": "RDNA3",
+      "vramGB": 24,
+      "bandwidthGBs": 960,
+      "pcie": "4x16",
+      "askingUSD": 1375,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RX 9060 XT",
+      "architecture": "RDNA4",
+      "vramGB": 16,
+      "bandwidthGBs": 320,
+      "pcie": "5x16",
+      "askingUSD": 620,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RX 9070",
+      "architecture": "RDNA4",
+      "vramGB": 16,
+      "bandwidthGBs": 640,
+      "pcie": "5x16",
+      "askingUSD": 825,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "RX 9070 XT",
+      "architecture": "RDNA4",
+      "vramGB": 16,
+      "bandwidthGBs": 640,
+      "pcie": "5x16",
+      "askingUSD": 950,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "Radeon AI PRO R9700",
+      "architecture": "RDNA4",
+      "vramGB": 32,
+      "bandwidthGBs": 640,
+      "pcie": "5x16",
+      "askingUSD": 2100,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "Arc A750",
+      "architecture": "Alchemist",
+      "vramGB": 8,
+      "bandwidthGBs": 512,
+      "pcie": "4x16",
+      "askingUSD": 167,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "Arc B580",
+      "architecture": "Battlemage",
+      "vramGB": 12,
+      "bandwidthGBs": 456,
+      "pcie": "4x8",
+      "askingUSD": 330,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "Arc Pro B60",
+      "architecture": "Battlemage",
+      "vramGB": 24,
+      "bandwidthGBs": 456,
+      "pcie": null,
+      "askingUSD": 900,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    },
+    {
+      "name": "Arc Pro B70",
+      "architecture": "Battlemage",
+      "vramGB": 32,
+      "bandwidthGBs": 608,
+      "pcie": null,
+      "askingUSD": 1840,
+      "priceDate": "2026-11-25",
+      "notes": "Historic budgeting assumptions from conversation; not verified live."
+    }
+  ],
+  "defaults": {
+    "context": 131072,
+    "output": 8192,
+    "cachePct": 80,
+    "host": 650,
+    "p3080": 465,
+    "p4080": 1400,
+    "p5080": 1900,
+    "crossoverContext": 32768
+  },
+  "originalDefaults": {
+    "context": 32768,
+    "output": 1024,
+    "cachePct": 0,
+    "host": 650,
+    "p3080": 465,
+    "p4080": 1400,
+    "crossoverContext": 32768
+  }
+}

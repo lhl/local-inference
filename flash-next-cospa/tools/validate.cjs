@@ -1,0 +1,1 @@
+const fs=require('node:fs');const C=require('../src/core.js');const data=C.validate(JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../data/catalog.json'),'utf8')));console.log(`Valid: ${data.builds.length} builds, ${data.observations.length} observations, ${data.gpus.length} GPUs, ${Object.keys(data.sources).length} sources`);
