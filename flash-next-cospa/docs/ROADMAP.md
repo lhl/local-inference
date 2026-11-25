@@ -1,5 +1,8 @@
 # Roadmap: from fixed-rate simulator to a hardware recommendation engine
 
+The working execution plan is [PLAN.md](PLAN.md). This document is the original
+product brief and long-term direction.
+
 ## Goals
 
 Answer the questions: “Given what I already own, where I can shop, the engines I can actually run, and my target workload/quality, what is the least expensive path to acceptable prefill/decode speed?” and “Where are the hardware architecture and VRAM capacity crossovers?” The existing app is a usable seed, not yet a predictive optimizer.

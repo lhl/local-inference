@@ -46,7 +46,8 @@ data/archive/                Verbatim share export (transcript, messages, raw pa
  tools/validate.cjs         Catalog validation
 tests/core.test.cjs         Node built-in test runner
 docs/RESEARCH.md            Reconstructed research archive and key tables
-docs/ROADMAP.md             Product direction, data model, planned validation
+docs/PLAN.md                Execution plan: data model, methodology, phases
+docs/ROADMAP.md             Original product brief and long-term direction
 docs/CONVERSATION.md        Reconstructed conversation outline, source link
 AGENTS.md                   Instructions for coding agents
 ```
