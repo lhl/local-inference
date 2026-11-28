@@ -6,6 +6,8 @@ An offline, dependency-free starter project for comparing the cost and performan
 
 Open `index.html` directly in a browser. It embeds all source data and JavaScript; no server, network, npm install, credentials or cloud API is required.
 
+For cross-model memory sizing, see the [KV cache efficiency reference](../docs/KV-CACHE-EFFICIENCY.md). The calculator does not model KV capacity.
+
 For development (Node 18+):
 
 ```sh

@@ -7,8 +7,10 @@ and the ChatGPT share exporter. User instructions override this guide.
 
 - `flash-next-cospa/` — offline calculator: source, catalog, tests, build
   scripts, and the generated `index.html`.
-- `flash-next-cospa/docs/` — research digest, roadmap, and the condensed
-  conversation outline. `EXTERNAL-ENGINES.md` is the separate engine review.
+- `flash-next-cospa/docs/` — project-specific research digest, roadmap, and
+  condensed conversation outline.
+- `docs/` — repo-wide references: the [engine review](docs/EXTERNAL-ENGINES.md)
+  and the [KV cache efficiency comparison](docs/KV-CACHE-EFFICIENCY.md).
 - `flash-next-cospa/data/archive/` — verbatim export of the source share
   (transcripts, page HTML, turbo-stream payload, decoded conversation object).
 - `tools/chatgpt_share_export.py` — stdlib extractor for public ChatGPT share
