@@ -8,7 +8,8 @@ A reference list of other local inference engines: what each project is, what
 hardware it targets, how you get it, and what it is genuinely good at. It is a
 landscape page, not a scoreboard. Listing an engine here says nothing about its
 relationship to hipEngine — a few are comparison targets, and most are simply
-worth knowing about.
+worth knowing about. For the model shortlist and coding-evaluation evidence,
+see [Local coding models](LOCAL-CODING-MODELS.md).
 
 Entries are grouped by what they are built for. **AMD-focused** engines target
 RDNA hardware — usually one specific APU or GPU — and tune for it.
