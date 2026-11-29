@@ -64,6 +64,7 @@ lives in
 | fngine | [satellitedown/fngine](https://github.com/satellitedown/fngine) | One RTX 5090 (`sm_120a`), ~60 GiB host RAM, AVX-512 CPU | Its own pack, built from upstream IQ GGUF shards | Source build, pinned installer | Apache-2.0 | Keeping native IQ expert formats while splitting experts across GPU and CPU. |
 | FastLocalExperts | [sirfyyn/FastLocalExperts](https://github.com/sirfyyn/FastLocalExperts) | One 32 GB GPU plus 120 GB RAM | Its own FLE-IQ3_M GGUF | Source build, releases | MIT | A hot-expert GPU cache in a llama.cpp fork, documented with a measured report. |
 | lean-qwenflash | [MaxDevv/lean-qwenflash](https://github.com/MaxDevv/lean-qwenflash) | One NVIDIA card with 16 GB VRAM, 8 GB host RAM, NVMe | EXL3 quant plus its own packed expert store | Source build | Not stated; ExLlamaV3 is MIT | A 125B MoE at full 262k context inside 8 GB of host RAM, by streaming experts from NVMe to the GPU. |
+| ink4060ti | [lzsnolimit/ink4060ti](https://github.com/lzsnolimit/ink4060ti) | RTX 4060 Ti or 5060 Ti 16 GB (`sm_89`/`sm_120a`), Windows x64 | Own `.ik4060` pack, built from the model's safetensors | Release zip with a scripted, hash-pinned weight download | Apache-2.0 | Inkling 2 Mini fully resident on one 16 GB card, behind a zero-dependency Windows install. |
 | Splash | [incoai/splash](https://github.com/incoai/splash) · [blog](https://inco.ai/blog/splash/) | Apple silicon, M3 or newer, 24–48 GB | Unsloth GGUF, MLX, NVFP4, Ternary Bonsai 2 | Homebrew | Apache-2.0 | Per-model Metal kernels and drafts behind one agent-ready server. |
 | MTPLX | [youssofal/MTPLX](https://github.com/youssofal/MTPLX) · [mtplx.com](https://www.mtplx.com/) | Apple silicon, 16 GB and up | MLX quants | Mac app, PyPI | Apache-2.0 | Native MTP speculation that keeps the model's own sampling distribution. |
 | llama.cpp | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | Almost everything: CPU, NVIDIA, AMD, Apple, Intel, RISC-V, mobile | GGUF | Source, prebuilt binaries, Docker, curl installer | MIT | Breadth. The reference GGUF runtime and quant zoo. |
@@ -1124,6 +1125,50 @@ Limits that matter for comparison:
 - A fast NVMe is a precondition, not a tuning option. The project's own to-do
   lists 12 GB and 8 GB cards, and the 24 GB and 32 GB cards, as untested.
 
+### ink4060ti
+
+[`lzsnolimit/ink4060ti`](https://github.com/lzsnolimit/ink4060ti) — from-scratch
+C++20/CUDA, Apache-2.0, Windows x64 only. Targets the 16 GB RTX 4060 Ti
+(`sm_89`) and RTX 5060 Ti (`sm_120a`), one card.
+
+A single-model engine for Inkling 2 Mini (a 26.4B MoE with vision input and a
+DSpark drafter), sized so the model and its KV pool stay in VRAM with no expert
+spill to host memory. The install story is the inverse of most engines on this
+page: a ~5.6 MB release zip, and a launch script that downloads the ~13.7 GB
+`.ik4060` weight pack with resume and a pinned SHA-256, then starts a local web
+UI. No CUDA Toolkit, Python, or VC++ redistributable is required — only a
+recent NVIDIA driver. The server speaks the OpenAI and Anthropic protocols, so
+coding agents point at it directly.
+
+Strengths:
+
+- **Residency as the design constraint.** The quantization plan is built
+  backward from the 16 GB budget: lossless NVFP4 for the loop-core experts that
+  run on every token, 3.25 bpw for the outer experts, Q6/Q8 for dense weights
+  and the drafter, BF16/FP32 for embed and vision — with per-tensor-family
+  fidelity figures (KL divergence, top-1 agreement, a long-context recall
+  check) published against the original weights.
+- **Supply-chain hardening as a stated feature.** The weight file carries
+  tensors, numeric config, and the tokenizer only — no chat template and no
+  Jinja2 interpreter; the loader rejects trailing bytes and unmapped gaps; chat
+  formatting is hardcoded C++.
+- **Session caching across three tiers** (VRAM, host RAM, SSD), with prefix
+  reuse and SSD-backed restart so an agent session resumes without re-reading
+  the prompt.
+- Hand-written kernels for both architectures, with the Blackwell FP4 MMA path
+  documented against NVIDIA CUTLASS's MMA specifications.
+
+Limits that matter for comparison:
+
+- Windows-only, and two named cards. The `sm_89` path is tested on physical
+  hardware; the `sm_120a` path is compiled but untested on a real 5060 Ti, and
+  the README flags it experimental with a fallback environment variable.
+- One model, quantized by the project from `nokeepai/Inkling-2-Mini-Unbound`.
+  It reads no GGUF and serves nothing else.
+- Created in November 2026 and fast-moving. Its performance and fidelity
+  tables against Strata's quantized profiles are author-reported and
+  unreproduced.
+
 ## Apple-silicon engines
 
 Unified memory removes the PCIe boundary that shapes the NVIDIA entries, and a
@@ -1516,8 +1561,8 @@ Strix Halo iGPU.
 
 The remaining engines drive one device at a time: NInfer (its TP2 forks add a
 two-card path), Infernix, MegaCapybara, SparkInfer, tqLLM, fngine,
-FastLocalExperts, lean-qwenflash, Decapybara, Kyojin, and the two Apple-silicon
-engines.
+FastLocalExperts, lean-qwenflash, ink4060ti, Decapybara, Kyojin, and the two
+Apple-silicon engines.
 
 Two constraints apply across the table. The build must contain kernels for every
 architecture in the machine — a fat binary covering both, not just the card that
