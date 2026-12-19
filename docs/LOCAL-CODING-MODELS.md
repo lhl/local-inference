@@ -58,8 +58,15 @@ machine.
    Ling-3.0-tiny, Spark-X2.6-4B and Nemotron Bolt E4B. LFM3's text and omni
    models are edge candidates, particularly when their size or modalities
    matter; their placement for coding needs testing.
-4. **Test next:** MiroThinker-2.0 preview is a 35B-A3B agentic candidate with
-   promising author-reported results. Its placement relative to the above is
+4. **Test next:** Muse Glimmer 1.5 30B is a newly released 29.6B dense
+   multimodal candidate with Apache-2.0 weights, 1M+ context, QAD INT4/NVFP4
+   and GGUF releases, and strong author-reported coding and agentic results
+   (34 on AA Intelligence Index v5.0.2, 74.1 DeepSWE v1.1, 34.9 on
+   Terminal-Bench 4.1). Native upstream support is still landing (llama.cpp
+   vision/video support merged; SWA KV-cache, vLLM and SGLang PRs open), so
+   verify engine support, quantization fit and local behavior before ranking
+   it. MiroThinker-2.0 preview remains a 35B-A3B agentic candidate with
+   promising author-reported results; its placement relative to the above is
    not yet established.
 
 ## Model inventory
@@ -89,6 +96,7 @@ weight storage. Artifact sizes below do not include runtime or context memory.
 | [Nemotron 3.5 Bolt E4B 4GB](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB) | Oct 5 (repo) | 8B total, 4B effective; input/output up to 64K each | 4GB checkpoint targets constrained deployment; inspect NVIDIA license and actual runtime memory. |
 | [LFM3-Omni-2B](https://huggingface.co/LiquidAI/LFM3-Omni-2B) | Oct 21 (repo) | 2.17B; 32K; text, image, video, audio in; text/speech out | Non-reasoning multimodal model; value for coding agents is unverified. LFM Open License. |
 | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B) | Oct 23 (repo) | 1.7B-class text model | Small edge candidate; coding-agent ranking unverified. LFM Open License. |
+| [Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) | Dec 10 (repo; weights Dec 18) | 29.6B dense incl. ~1.8B vision encoder; 1M+; text/image/video in, text out | Apache-2.0 plus Usage Policy. QAD INT4 (16.0 GB) and NVFP4 (17.4 GB) weights with 1.8–1.9 GB DFlash-2 drafters; GGUF Q4_K 15.7 GB plus 1.7 GB mmproj and 1.9 GB drafter; BF16 59.6 GB (+5.5 GB drafter). Upstream engine support still landing; `muse-inference` reference runtime. **Watchlist, not yet ranked.** |
 | [MiroThinker-2.0 preview](https://huggingface.co/miromind-ai/MiroThinker-2.0-preview) | Nov 24 (repo) | 35B-A3B MoE; 262K; text/image | Qwen3.6-35B-A3B fine-tune. Provider lists 70.2 GB BF16 and 24.2 GB NVFP4 artifacts, plus GGUF variants. **Watchlist, not yet ranked.** |
 
 ## Coding and agentic evidence
@@ -107,6 +115,9 @@ been recorded, not a score of zero.
 | DeepSeek 1214 / DeepSeek 1017 | Terminal-Bench 4.1; Terminal-Bench Science 0.1; SWE-sweep | 61.1 / 39.2; 46.5 / 11.3; 13.1 / 4.9 | [DeepSeek 1214 card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214): Claude Code harness; author-reported. Confirms the replacement; not comparable to Terminal-Bench 4.0 rows. |
 | Mistral 5 Nano / GLM-5.3-Flash | AA Coding Agent Index v2.1; Terminal-Bench 4.1; FrontierCode 2.0 | 31.1 / 36.8; 25.8 / 34.3; 19.2 / 18.8 | [Mistral 5 Nano card](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview): Artificial Analysis scores in the same Mistral Vibe harness; Nano is 95.2B-A6.7B vs GLM 320B-A18B. GLM leads the composite and Terminal-Bench; Nano leads FrontierCode. "Leap ahead" is a size-efficiency judgment. |
 | Mistral 5 Nano / Qwen3.8 Flash-Next / Qwen4 35B | AA Intelligence Index v5.0.2 | 35.7 / 28.2 / 24.7 | [Mistral 5 Nano card](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview): composite index, not coding-only; the same card lists Qwen4 and Qwen3.8 Flash-Next. |
+| Muse Glimmer 1.5 / Glimmer 1.0 / Inkling 2 Mini / Qwen3.8-27B / Qwen4-35B-A3B | AA Intelligence Index v5.0.2; AA output tokens/task | 34 / 6 / 20 / 20 / 25; 66.2K / 26.1K / 151.8K / 110.0K / 205.1K | [Muse Glimmer 1.5 card](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B): composite index, not coding-only; Glimmer 1.5 and comparison models at xhigh, Glimmer 1.0 at high. Author-reported; Qwen4 is 25 here vs 24.7 on the Mistral card, so the two cards are not a controlled same-run comparison. |
+| Muse Glimmer 1.5 / Glimmer 1.0 / Inkling 2 Mini / Qwen3.8-27B / Qwen4-35B-A3B | DeepSWE v1.1; FrontierCode-AA 2.0; Terminal-Bench 4.1 (AA) | 74.1 / 4.4 / 48.2 / 49.1 / 63.0; 26.2 / 1.3 / 15.1 / 14.9 / 16.1; 34.9 / 0.5 / 5.6 / 5.6 / 21.2 | [Muse Glimmer 1.5 card](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B): DeepSWE uses mini_swe_agent_v2; author-reported. Glimmer 1.5 and comparison models at xhigh, Glimmer 1.0 at high; Terminal-Bench 4.1 and FrontierCode scores cited from Artificial Analysis. |
+| Muse Glimmer 1.5 | Terminal-Bench-Science 0.1; AutomationBench; OSWorld v2.1; Siren AgentDojo attack / benign pass@5 | 18.1; 65.0; 32.1; 1.3 / 95.9 | [Muse Glimmer 1.5 card](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B): author-reported, xhigh; attack pass@5 lower is better; Terminal-Bench-Science 0.1 is a different test from Terminal-Bench 4.1. |
 | Qwen4-35B-A3B / Qwen3.8 Flash-Next | DeepSWE v1.1; Terminal-Bench 4.1; NL2Repo; FrontierCode-AA 2.0 | 61.8 / 58.7; 21.2 / 24.2; 51.7 / 48.1; 16.1 / 27.1 | [Qwen4 card](https://huggingface.co/Qwen/Qwen4-35B-A3B): chart lists both models; Terminal-Bench 4.1 and FrontierCode 2.0 scores are cited from Artificial Analysis. Mixed: Qwen4 leads DeepSWE/NL2Repo and trails Terminal-Bench/FrontierCode. Qwen4 is 35B-A3B plus 20B n-gram + 2B MTP vs 125B-A6B plus 51B n-gram + 4B MTP. |
 | Qwen4 Unbound v1.4 / stock Qwen4 | HumanEval; BFCL; Tool-Eval-Bench; MMLU | 94.5 / 95.7; 94.0 / 88.0; 91.7 / 94.5; 81.3 / 72.0 | [nokeepai benchmark report](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound/blob/v1.4/docs/BENCHMARKS.md): BF16 matched tests; provider calls HumanEval/GPQA gaps compatible with sampling variation; BFCL +6, MMLU higher on the 300-question sample, Tool-Eval-Bench slightly lower. Third-party [Basalt retest](https://github.com/TheFaithy/qwen4-unbound-retest) on RTX 5070 Ti reproduced BFCL 91% vs 87% and lower language drift; MMLU parity at 512 tokens. |
 | Qwen4 Unbound v1.4 / v1.3 | Tool-Eval-Bench; LiveCodeBench low; LiveCodeBench high (3 seeds); mean completion tokens | 91.7 / 87.0; 73/150 / 64/150; 485/900 / 492/900; 7,482 / 8,556 | [nokeepai changelog](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound/blob/v1.4/docs/CHANGELOG.md) and benchmark report: v1.4 improves tool use and low-effort coding; high-effort accuracy is similar (53.9% vs 54.7%) with about 13% fewer completion tokens. This is the source of the shorter-thinking claim; it compares 1.4 with 1.3, not with stock Qwen4. |
