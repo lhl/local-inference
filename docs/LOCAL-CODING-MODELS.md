@@ -11,6 +11,20 @@ local benchmark. Choose for the available memory, usable context, runtime and
 task—not parameter count alone. No models have been independently benchmarked
 for this guide.
 
+## Top picks by memory/weight class
+
+Our default local coding picks, grouped by approximate memory class. These are
+working deployment budgets, not verified minimums: check the exact
+quantization, KV cache, lookup/offload tables and runtime overhead for the
+machine.
+
+| Memory class | Top pick | Notes |
+| --- | --- | --- |
+| 320 GB+ | [DeepSeek-V4.1-Flash-1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) | Large quantized/offloaded target; see the planning caveat below. |
+| 128 GB | [Mistral 5 Nano (NemoChonk) Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) | 95.2B-A6.7B; preview; provider targets one H100/H200. |
+| 24 GB | [Qwen4-35B-A3B Unbound v1.4](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound) | nokeepai tune of Qwen4-35B-A3B; offload the n-gram/embedding table when needed. |
+| 16 GB | [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | Needs a suitable quantization/engine below its 32 GB VRAM recommendation. |
+
 ## Starting points
 
 1. **If extraordinary hardware is available:** Kimi K3.1 Pro is the frontier
