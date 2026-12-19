@@ -41,6 +41,7 @@ lives in
 | strixite | [shawnshekari/strixite](https://github.com/shawnshekari/strixite) | Strix Halo (`gfx1151`), Linux, 128 GB | Own `.strixw` weights and n-gram table | Source build or container image | AGPL-3.0 | A single-model HIP engine with long-context serving and native multi-token prediction. |
 | Gufo | [gufo-org/gufo](https://github.com/gufo-org/gufo) · [gufo.blog](https://gufo.blog/) | Strix Halo only (`gfx1151`) | GGUF | Podman image, Nix flake, or CMake source build | MIT | Per-model kernel specialization, with quality reports to match. |
 | halogen | [peonist-ai/halogen-flash-server](https://github.com/peonist-ai/halogen-flash-server) · [docs](https://peonist-ai.github.io/halogen-flash-server/) | Strix Halo only (`gfx1151`) | Own checkpoint, or a llama.cpp GGUF of the same model | Container image only | Proprietary EULA | One model family tuned to the last kernel, with agent-session serving built in. |
+| libosmos | [mrsirg97-rgb/libosmos](https://github.com/mrsirg97-rgb/libosmos) | Strix Halo 128 GB (`gfx1151`), Linux, ROCm 7.15+, NVMe | GGUF packs, curated per model family | Source build; SHA-256-pinned pack installer | MIT | Deterministic unified-memory serving for large models, with NVMe expert streaming, 1M context, and multi-agent concurrency. |
 | hipfire | [warpfront/hipfire](https://github.com/warpfront/hipfire) · [hipfire.dev](https://hipfire.dev/) | AMD RDNA first (`gfx1100`/`gfx1151`/`gfx1201`), CDNA supported | Own MQ/MFP4 formats | Source build, container image, prebuilt kernels | Apache-2.0 | A torch-free engine with its own transport layer (Redline), shipped end to end. |
 | radiance | [StillDeadcode/radiance](https://codeberg.org/StillDeadcode/radiance) | AMD; bundled kernels for RDNA4 (`gfx1200`/`gfx1201`) | `.rad` containers | Source build, Docker Compose | Apache-2.0 | Text, image, video, speech, and music behind one server, with a real plugin boundary. |
 | Brilliance | [Dad_Vibes/Brilliance](https://codeberg.org/Dad_Vibes/Brilliance) | Two RDNA4 R9700 cards, Windows 11 | `.rad` containers | PowerShell setup and build scripts | Apache-2.0 | radiance on native Windows, without WSL or Docker. |
@@ -222,6 +223,72 @@ Limits that matter for comparison:
 - Its published benchmark script is the audited example of the protocol
   confounds listed in
   [QWEN4EXP-EXTERNAL-FORKS-REVIEW.md](../archive/QWEN4EXP-EXTERNAL-FORKS-REVIEW.md#reading-any-external-throughput-row-protocol-confounds).
+
+### libosmos
+
+[`mrsirg97-rgb/libosmos`](https://github.com/mrsirg97-rgb/libosmos) — MIT, C11
+with hand-written HIP kernels and no Python at runtime. Targets Linux on AMD
+Strix Halo 128 GB (Ryzen AI Max+ 395 / Radeon 8060S, `gfx1151`), with ROCm/HIP
+7.15+ and an `O_DIRECT` NVMe drive; the installer's doctor check covers the
+TTM memory cap, power profile, and storage.
+
+A deterministic inference engine for unified-memory APUs, served through an
+OpenAI-compatible HTTP front end (`osmos-api`) and a separate GPU worker
+(`osmos-serve`). It runs a curated set of SHA-256-pinned GGUF packs from small
+1.7B helpers up to 768B DeepSeek-V4.1 models at 256K–1M context, including
+concurrent agent sessions. Recent releases added first-class NemoChonk (Mistral
+5) support: `nemochonk-nano` (95B-A7B) fits all-resident on a 128 GB box, while
+`nemochonk-flash` (422B-A24B) streams experts from NVMe; both use lossless
+MXFP4 routed experts with BF16/MXFP8 attention and dense weights, an inline MoE
+MTP drafter, optional Pixtral 30L vision, and opt-in dense overlays
+(`--q8-dense`, `--q5k-dense`).
+
+Other families include Qwen4-35B-A3B, Qwen3.8 177B, Hy4-flash, Inkling-2,
+MiniCPM5, and DeepSeek-V4.1-1017/1214.
+
+Strengths:
+
+- **Built around unified memory.** Weights, compressed KV pages and expert
+  pools live directly in GPU-accessible system RAM, sized automatically from
+  free memory under a strict byte ledger, with no discrete-GPU copy path.
+- **Deterministic NVMe expert streaming (the Membrane).** Models larger than
+  RAM keep an activation-frequency-ranked resident set (`osmos-picks.bin`) and
+  stream cold experts over `O_DIRECT` through a priority queue, with chunked
+  demand reads, bounded speculative prefetch, and overlap with compute.
+  Engram/n-gram tables stream through a host LRU cache rather than sitting in
+  GPU memory.
+- **Bit-exact kernel discipline.** Custom `gfx1151` HIP kernels replace
+  rocBLAS/hipBLASLt on the hot path, with fixed accumulation orders and
+  overflow guards; the project reports 0-ULP outputs across 1–16 concurrent
+  streams and between plain and drafted runs, and ships GPU/API test suites
+  plus sanitizers.
+- **Speculation and long-context serving together.** DSpark, DFlash2, inline
+  MTP and DFly2 drafters run across active lanes in one pass, with
+  margin-calibrated verification under NVMe streaming. A shared dynamically
+  paged KV pool handles 1M-context concurrent streams with architecture-native
+  attention (sparse indexers, hybrid DeltaNet/Gated-SSM, D-LSA) and RAM/NVMe
+  conversation prefix slots.
+- **A wide Qwen/DeepSeek/Mistral feature surface**: native GPU vision,
+  recurrent-depth adapters (`--recur`), weight overlays without modifying base
+  shards, load-time expert pruning (`--keep`), XDNA 2 NPU prompt assist
+  (`--npu`), and a pack installer that verifies SHA-256 hashes.
+
+Limits that matter for comparison:
+
+- One machine class: Linux on Strix Halo 128 GB (`gfx1151`) with ROCm/HIP
+  7.15+, NVMe `O_DIRECT`, and the TTM page-limit change. ROCm 7.2 is called
+  out as broken for f16 ranges, and sustained cooling matters on the mini PC.
+- Model support is a curated, per-family implementation and pack list rather
+  than an arbitrary GGUF loader; new architectures need code in
+  `src/<family>/` and a converter or pack.
+- Large models depend on fast NVMe and residency tuning: performance and
+  behavior move with `osmos-picks.bin`, RAM budget, TTM cap, and thermal state,
+  so cross-engine comparisons need those pinned.
+- The feature matrix is large and fast-moving (dense overlays, drafters,
+  vision, NPU, recurrent adapters, many packs); the README's performance and
+  quality tables are author-reported and not reproduced here.
+- Engine is MIT; model packs keep their own licenses (for example, the Mistral
+  5 ecosystem license on NemoChonk).
 
 ### hipfire
 
@@ -1623,8 +1690,8 @@ Strix Halo iGPU.
 
 The remaining engines drive one device at a time: NInfer (its TP2 forks add a
 two-card path), Infernix, MegaCapybara, SparkInfer, tqLLM, fngine,
-FastLocalExperts, lean-qwenflash, ink4060ti, Decapybara, Kyojin, Citron, and
-the two Apple-silicon engines.
+FastLocalExperts, lean-qwenflash, ink4060ti, Decapybara, Kyojin, Citron,
+libosmos, and the two Apple-silicon engines.
 
 Two constraints apply across the table. The build must contain kernels for every
 architecture in the machine — a fat binary covering both, not just the card that
