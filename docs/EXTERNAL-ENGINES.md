@@ -57,7 +57,7 @@ lives in
 | Hyperflare (Flare) | [NVIDIA/hyperflare-inference](https://github.com/NVIDIA/hyperflare-inference) | NVIDIA SM103/SM120/SM121 only (Blackwell generation) | Its own exported runtime core (`.safetensors`) | Source build, prebuilt Linux/Windows binaries, Dockerfile, Windows client | Apache-2.0 | Prepared CUDA-graph serving from a Python-free Rust runtime, with complete conversation state and multi-Spark tensor parallelism. |
 | CapyFlash | [ValerioDolci/capy-flash](https://github.com/ValerioDolci/capy-flash) | NVIDIA RTX 50-series (`sm_120`), 16 GB cards, one or two | Own `.ninfer` artifacts, converted from NVFP4 or GSQ checkpoints | Installer script, release tarball, Docker | Apache-2.0 | A 125B MoE on consumer 16 GB cards, with agent-session serving. |
 | Xolotl | [Indras-Mirror/Xolotl](https://github.com/Indras-Mirror/Xolotl) | NVIDIA, compute capability 7.5+, 24 GB measured | Own GSQ quants, plus GGUF | Source build | MIT | A 552B MoE on one 24 GB card, by tiering experts across VRAM, RAM, and NVMe. |
-| Basalt | [jesdga95/basalt](https://github.com/jesdga95/basalt) | NVIDIA Blackwell (`sm_120`), one or two cards | One `.basalt` pack per model | Source build | MIT | One-file model packs, and a second GPU used as an expert tier rather than a parallel rank. |
+| Basalt | [jesdga95/basalt](https://github.com/jesdga95/basalt) | NVIDIA Blackwell (`sm_120`; `sm_121` on DGX Spark / RTX Spark), one or two cards | One `.basalt` pack per model | Source build | MIT | One-file model packs, and a second GPU used as an expert tier rather than a parallel rank. |
 | MegaCapybara | [perkel666/MegaCapybara](https://github.com/perkel666/MegaCapybara) | NVIDIA RTX 5090, Windows 11 and Linux | Own MXFP4/MXFP6 conversions | Prebuilt binaries, HF quants | MIT | Many coding agents on one 5090, with a launcher that prices each setting. |
 | Decapybara | [giveen/Decapybara](https://github.com/giveen/Decapybara) | One RTX 5090 (`sm_120`), Linux x86_64 | MegaCapybara `.mcapy` containers | Source build | Not stated | A readable reconstruction of a closed engine's server and kernel structure. |
 | SparkInfer | [gittensor-ai-lab/sparkinfer](https://github.com/gittensor-ai-lab/sparkinfer) | NVIDIA Blackwell (`sm_120`), 32 GB | In-house NVFP4 or FP8 checkpoints | Container image | MIT | A short model list optimized under an automated per-PR eval. |
@@ -851,13 +851,16 @@ Limits that matter for comparison:
 ### Basalt
 
 [`jesdga95/basalt`](https://github.com/jesdga95/basalt) — a fork of Strata,
-MIT, targeting NVIDIA Blackwell (`sm_120`) on Linux and Windows.
+MIT, targeting NVIDIA Blackwell (`sm_120`, and `sm_121` on DGX Spark / RTX
+Spark) on Linux and Windows.
 
-A single-model engine: Qwen3.8-Flash-Next, with the experts that do not fit in
-VRAM living in system RAM and, optionally, on a second GPU used as a peer
-expert tier. It packages a model as one `.basalt` file — weights, tokenizer,
-MTP drafter, expert profile, and vision projector together — and ships packs
-built from NVIDIA's NVFP4 experts, unsloth's UD GGUFs, and ISTA-DASLab's
+A model-specific engine for a curated set of checkpoints — including
+Qwen3.8-Flash-Next, Qwen4-35B-A3B, DeepSeek-V4.1-Flash, Qwen3.8-27B, Hy4-flash,
+Inkling 2 Mini, GLM-5.3-Flash and Mistral 5 Nano — with the experts that do not
+fit in VRAM living in system RAM and, optionally, on a second GPU used as a peer
+expert tier. It packages each model as one `.basalt` file — weights, tokenizer,
+MTP drafter, expert profile, and vision projector where applicable — and ships
+packs built from NVIDIA's NVFP4 experts, unsloth's UD GGUFs, and ISTA-DASLab's
 GSQ-RCO quants.
 
 Strengths:
@@ -876,8 +879,9 @@ Strengths:
 
 Limits that matter for comparison:
 
-- Qwen3.8-Flash-Next only, on compute capability 12.0 with CUDA 13. Other
-  models and other cards are out of scope.
+- The model surface is the `.basalt` packs, not arbitrary checkpoints;
+  Blackwell only — compute capability 12.0, or 12.1 on DGX Spark / RTX Spark —
+  with CUDA 13. Other cards are out of scope.
 - A fork of Strata: it inherits that engine's structure, while its model file,
   packs, and probe are its own. A fix in one tree does not imply the other.
 - Its own contribution page asks for spare compute to test on, which is a fair
