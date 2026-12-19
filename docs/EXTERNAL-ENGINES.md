@@ -47,6 +47,7 @@ lives in
 | vllm-radiance | [magiccodingman/vllm-radiance](https://github.com/magiccodingman/vllm-radiance) | RDNA4 R9700, qualified on two | Native FP8 or Quark MXFP4 checkpoints | Container image, Docker Compose | Not stated; vLLM and radiance are Apache-2.0 | vLLM's serving with RDNA4 kernels underneath. |
 | paiton-vllm-plugin | [Eliovp-BV/paiton-vllm-plugin](https://github.com/Eliovp-BV/paiton-vllm-plugin) | RDNA4 R9700, one or two | The checkpoint named in each model guide | Docker launchers per model, pip plugin | Apache-2.0 | Per-model guides and containers that carry their own runtime. |
 | DS41Engine | [vincalkr/DS41Engine](https://github.com/vincalkr/DS41Engine) | One or two RX 7900 XTX (`gfx1100`), Linux | DeepSeek-V4.1-Flash Q2 GGUF plus Engram tables | Source build, fetch script | MIT | Exact routing: every selected expert is computed, from VRAM, RAM, or NVMe. |
+| Citron | [kazuho/citron](https://github.com/kazuho/citron) | Radeon RX 7900 XTX (`gfx1100`); other RDNA3 cards with enough memory | GGUF: GSQ-RCO IQ3_XXS plus Q8_0 n-gram shard, or Unsloth UD quants | Source build (Ruby + Vulkan toolchain) | MIT | A single-card RDNA3 Qwen4 engine with a 256K default window and native DFlash2. |
 | WHIRL | [tsaipifong/whirl-llm](https://github.com/tsaipifong/whirl-llm) | Radeon 8060S (`gfx1151`) or R9700 (`gfx1201`), Windows 11 | Its own MXFP4 GGUFs | Zip download, run | Apache-2.0 | Zero-install Windows HIP, with three explicit numerics modes. |
 | Kyojin | [Yamz-Labs/kyojin](https://github.com/Yamz-Labs/kyojin) | Strix Halo only (`gfx1151`), one 128 GB mini PC | Own EXL3 packs | Source build, published HF packs | MIT | 300B-class MoE models on one APU, with quality and long-context reports to match. |
 | Lucebox | [Luce-Org/lucebox](https://github.com/Luce-Org/lucebox) · [lucebox.com](https://www.lucebox.com/) | AMD RDNA (`gfx1201`/`gfx1151`) and NVIDIA; separate CUDA and HIP builds | Its own checkpoints and quants | Source build | Apache-2.0 | Heterogeneous execution across a discrete card, an iGPU, and SSD. |
@@ -81,8 +82,9 @@ lives in
 
 These target AMD GPUs specifically, and usually one AMD part: Strix Halo
 (`gfx1151`) and RDNA4 (`gfx1200`/`gfx1201`) account for most entries, with
-`gfx1100` and CDNA appearing where an engine spans more. Several are forks of
-each other or of the same upstream, so each entry names its parent.
+`gfx1100` and CDNA appearing on a few single-model engines and where an engine
+spans more. Several are forks of each other or of the same upstream, so each
+entry names its parent.
 
 ### strix-llama.cpp (halo-box)
 
@@ -418,6 +420,61 @@ Limits that matter for comparison:
 - About 570 GB of NVMe for the model and its Engram tables.
 - One model, and decode depends on host RAM and NVMe behaviour, so results move
   with the box.
+
+### Citron
+
+[`kazuho/citron`](https://github.com/kazuho/citron) — MIT, Ruby with Vulkan
+compute shaders compiled to SPIR-V. Targets one Radeon RX 7900 XTX (`gfx1100`,
+RDNA3); other RDNA3 cards are supported when they have enough memory. A macOS
+port lives in a branch, and ports to other hardware are listed on the wiki.
+
+A single-model engine for Qwen4-35B-A3B, designed for long contexts and agentic
+work. It defaults to a 256K-token window (262,144 tokens shared by the prompt
+and response), loads the GSQ-RCO IQ3_XXS GGUF together with its separate Q8_0
+n-gram shard, and also reads Unsloth's UD-IQ4_XS and UD-Q4_K_M GGUFs. It serves
+an OpenAI-compatible API with a bundled chat UI, or runs as a stdin/stdout CLI.
+
+Strengths:
+
+- **One model and one card, tuned end to end.** The Ruby host records all 40
+  layers and the output head into one Vulkan queue submission per token, with
+  expert selection on the GPU and routed experts kept resident instead of
+  tiered to host memory. The target, drafter and vocabulary projection are
+  specialized for Qwen4's MoE, Gated DeltaNet and sparse attention rather than
+  routed through a general graph runtime.
+- **Native DFlash2 speculation in Vulkan.** The five-layer drafter, its sliding
+  K/V cache and the learned top-16 selector run on the GPU, sharing feature
+  buffers and the target's packed vocabulary head. Greedy verification uses an
+  adaptive width controller that estimates tokens per second from forecast
+  confidence and measured round cost; verified greedy output matches ordinary
+  decode at the same prefill width.
+- **Session restore and prompt cache.** `prompt_cache_key` keeps conversations
+  across requests, and the project's measurements show restored sessions
+  matching full-prefill responses byte for byte.
+- **Qwen4-specific serving extras**: configurable reasoning levels, a
+  language-mixture fix (`--langfix`), a three-pass Looped-Qwen4 adapter
+  (`--looped`), and image input through llama.cpp's mtmd vision projector.
+- **Same-card benchmark transparency.**
+  [`benchmark.md`](https://github.com/kazuho/citron/blob/main/benchmark.md)
+  publishes prompts, commits, comparison runs against llama.cpp Vulkan and
+  upstream Strata, and reproduction commands, including near-full-window runs.
+  Those figures are author-reported and have not been reproduced here.
+
+Limits that matter for comparison:
+
+- One model family and effectively one GPU. The FAQ states there is no plan to
+  support other models or video cards; forks are listed on the wiki.
+- Source build only: Ruby, Rake, CMake, a C/C++ toolchain with OpenMP, Vulkan
+  headers and loader, `glslc`, SPIR-V Tools, Git LFS and `unzip`. There is no
+  container image or packaged binary.
+- Memory-bound on a 24 GB card. The IQ3_XXS target plus n-gram shard is the
+  tested fit; Q4 quants push resident weights and peak VRAM high enough that
+  Citron lowers the prefill batch, and wider batches at long context approach
+  the card's limit.
+- Comparisons must pin the exact configuration: the benchmark records that
+  changing the prefill batch or the sparse-attention kernel can change the
+  greedy continuation, and DFlash2 acceptance varies by prompt and drafter.
+- Vision encoding runs on the CPU and needs a separate mmproj file.
 
 ### WHIRL
 
@@ -1566,8 +1623,8 @@ Strix Halo iGPU.
 
 The remaining engines drive one device at a time: NInfer (its TP2 forks add a
 two-card path), Infernix, MegaCapybara, SparkInfer, tqLLM, fngine,
-FastLocalExperts, lean-qwenflash, ink4060ti, Decapybara, Kyojin, and the two
-Apple-silicon engines.
+FastLocalExperts, lean-qwenflash, ink4060ti, Decapybara, Kyojin, Citron, and
+the two Apple-silicon engines.
 
 Two constraints apply across the table. The build must contain kernels for every
 architecture in the machine — a fat binary covering both, not just the card that
