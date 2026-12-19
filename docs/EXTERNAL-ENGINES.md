@@ -39,45 +39,59 @@ lives in
 | --- | --- | --- | --- | --- | --- | --- |
 | strix-llama.cpp | [halo-box/strix-llama.cpp](https://github.com/halo-box/strix-llama.cpp) | Strix Halo only (`gfx1151`) | GGUF | Source build | MIT | Deepest public llama.cpp tuning for one APU, without giving up llama.cpp's surface. |
 | strixite | [shawnshekari/strixite](https://github.com/shawnshekari/strixite) | Strix Halo (`gfx1151`), Linux, 128 GB | Own `.strixw` weights and n-gram table | Source build or container image | AGPL-3.0 | A single-model HIP engine with long-context serving and native multi-token prediction. |
-| Gufo | [gufo-org/gufo](https://github.com/gufo-org/gufo) · [gufo.blog](https://gufo.blog/) | Strix Halo only (`gfx1151`) | GGUF | Podman image, Nix flake, or CMake source build | MIT | Per-model kernel specialization, with quality reports to match. |
-| halogen | [peonist-ai/halogen-flash-server](https://github.com/peonist-ai/halogen-flash-server) · [docs](https://peonist-ai.github.io/halogen-flash-server/) | Strix Halo only (`gfx1151`) | Own checkpoint, or a llama.cpp GGUF of the same model | Container image only | Proprietary EULA | One model family tuned to the last kernel, with agent-session serving built in. |
+| Gufo | [gufo-org/gufo](https://github.com/gufo-org/gufo) · [gufo.blog](https://gufo.blog/) | Strix Halo (`gfx1151`), Linux tested, Windows development ZIP; two machines over USB4 | GGUF, Loom packages | Podman image, Nix flake, packages, or CMake source build | MIT | Per-model kernel specialization, one-model-per-task breadth, extensions, and quality reports to match. |
+| halogen | [peonist-ai/halogen-flash-server](https://github.com/peonist-ai/halogen-flash-server) · [docs](https://peonist-ai.github.io/halogen-flash-server/) | Strix Halo only (`gfx1151`) | Own `.hgn` checkpoints (Qwen3.8-Flash-Next, Qwen3.8-27B, Qwen4-35B-A3B), or a llama.cpp GGUF of the same model | Container image only | Proprietary EULA | Qwen-family kernels tuned down to the last kernel, with agent-session serving and exact speculation. |
 | libosmos | [mrsirg97-rgb/libosmos](https://github.com/mrsirg97-rgb/libosmos) | Strix Halo 128 GB (`gfx1151`), Linux, ROCm 7.15+, NVMe | GGUF packs, curated per model family | Source build; SHA-256-pinned pack installer | MIT | Deterministic unified-memory serving for large models, with NVMe expert streaming, 1M context, and multi-agent concurrency. |
-| hipfire | [warpfront/hipfire](https://github.com/warpfront/hipfire) · [hipfire.dev](https://hipfire.dev/) | AMD RDNA first (`gfx1100`/`gfx1151`/`gfx1201`), CDNA supported | Own MQ/MFP4 formats | Source build, container image, prebuilt kernels | Apache-2.0 | A torch-free engine with its own transport layer (Redline), shipped end to end. |
-| radiance | [StillDeadcode/radiance](https://codeberg.org/StillDeadcode/radiance) | AMD; bundled kernels for RDNA4 (`gfx1200`/`gfx1201`) | `.rad` containers | Source build, Docker Compose | Apache-2.0 | Text, image, video, speech, and music behind one server, with a real plugin boundary. |
+| fastasfuck | [Cheblan/fastasfuck](https://github.com/Cheblan/fastasfuck) | Strix Halo 128 GB (`gfx1151`), Arch-compatible Linux | Own `.faf` packs, plus legacy `.strixw` | Source build or container image | AGPL-3.0 | Multi-agent Strix Halo serving with statically planned unified memory and native 1M context. |
+| Crucible | [jaedync/crucible-strix-halo](https://github.com/jaedync/crucible-strix-halo) | Strix Halo (`gfx1151`), 96 or 128 GB, Linux | EXL3 and MXFP4/Q8_G64 packs | Install script, source build | Apache-2.0 | Six model families on one Strix Halo with exact speculation and a tiered KV cache. |
+| hipfire | [warpfront/hipfire](https://github.com/warpfront/hipfire) · [hipfire.dev](https://hipfire.dev/) | AMD RDNA1–4, Vega/CDNA; tuned for `gfx1100`/`gfx1151`/`gfx1201` | Own MQ/MFP4 formats | Source build, container image, prebuilt kernels | Apache-2.0 | A torch-free engine with its own transport layer (Redline), a 94-entry registry, and image generation. |
+| radiance | [StillDeadcode/radiance](https://codeberg.org/StillDeadcode/radiance) | AMD RDNA2/3/3.5/4, Vega 20, CDNA1; x86 CPU fallback | `.rad` containers and unquantised HF checkpoints | Source build, Docker Compose | Apache-2.0 | Text, image, video, speech, and music behind one server, with a real plugin boundary. |
 | Brilliance | [Dad_Vibes/Brilliance](https://codeberg.org/Dad_Vibes/Brilliance) | Two RDNA4 R9700 cards, Windows 11 | `.rad` containers | PowerShell setup and build scripts | Apache-2.0 | radiance on native Windows, without WSL or Docker. |
-| vllm-radiance | [magiccodingman/vllm-radiance](https://github.com/magiccodingman/vllm-radiance) | RDNA4 R9700, qualified on two | Native FP8 or Quark MXFP4 checkpoints | Container image, Docker Compose | Not stated; vLLM and radiance are Apache-2.0 | vLLM's serving with RDNA4 kernels underneath. |
-| paiton-vllm-plugin | [Eliovp-BV/paiton-vllm-plugin](https://github.com/Eliovp-BV/paiton-vllm-plugin) | RDNA4 R9700, one or two | The checkpoint named in each model guide | Docker launchers per model, pip plugin | Apache-2.0 | Per-model guides and containers that carry their own runtime. |
+| vllm-radiance | [magiccodingman/vllm-radiance](https://github.com/magiccodingman/vllm-radiance) | RDNA4 R9700, qualified on two | Native FP8 or Quark MXFP4 checkpoints | Container image, Docker Compose | Not stated; vLLM and radiance are Apache-2.0 | vLLM's serving with RDNA4 kernels underneath, with explicit qualification boundaries. |
+| paiton-vllm-plugin | [Eliovp-BV/paiton-vllm-plugin](https://github.com/Eliovp-BV/paiton-vllm-plugin) | RDNA4 R9700 (one or two), RX 9070/XT 16 GB for Inkling; Linux | vLLM checkpoints and its own W3A8/W4A8 weights | Docker launchers per model, pip plugin | Apache-2.0 | Per-model vLLM containers and kernels for R9700, from Qwen4 chat to images, video, and 3D. |
 | DS41Engine | [vincalkr/DS41Engine](https://github.com/vincalkr/DS41Engine) | One or two RX 7900 XTX (`gfx1100`), Linux | DeepSeek-V4.1-Flash Q2 GGUF plus Engram tables | Source build, fetch script | MIT | Exact routing: every selected expert is computed, from VRAM, RAM, or NVMe. |
-| Citron | [kazuho/citron](https://github.com/kazuho/citron) | Radeon RX 7900 XTX (`gfx1100`); other RDNA3 cards with enough memory | GGUF: GSQ-RCO IQ3_XXS plus Q8_0 n-gram shard, or Unsloth UD quants | Source build (Ruby + Vulkan toolchain) | MIT | A single-card RDNA3 Qwen4 engine with a 256K default window and native DFlash2. |
+| Almond | [vincalkr/Almond](https://github.com/vincalkr/Almond) | One or two RX 7900 XTX (`gfx1100`), Linux | GGUF and EXL3 across seven model families | Source build, fetch script | MIT | Exact MoE routing plus a multi-model router and agent chat on RDNA3. |
+| Citron | [kazuho/citron](https://github.com/kazuho/citron) | Radeon RX 7900 XTX (`gfx1100`); other RDNA3 cards with enough memory; macOS port branch | GGUF: GSQ-RCO IQ3_XXS plus Q8_0 n-gram shard, or Unsloth UD quants | Source build (Ruby + Vulkan toolchain) | MIT | A single-card RDNA3 Qwen4 engine with a 256K default window and native DFlash2. |
 | WHIRL | [tsaipifong/whirl-llm](https://github.com/tsaipifong/whirl-llm) | Radeon 8060S (`gfx1151`) or R9700 (`gfx1201`), Windows 11 | Its own MXFP4 GGUFs | Zip download, run | Apache-2.0 | Zero-install Windows HIP, with three explicit numerics modes. |
-| Kyojin | [Yamz-Labs/kyojin](https://github.com/Yamz-Labs/kyojin) | Strix Halo only (`gfx1151`), one 128 GB mini PC | Own EXL3 packs | Source build, published HF packs | MIT | 300B-class MoE models on one APU, with quality and long-context reports to match. |
 | Lucebox | [Luce-Org/lucebox](https://github.com/Luce-Org/lucebox) · [lucebox.com](https://www.lucebox.com/) | AMD RDNA (`gfx1201`/`gfx1151`) and NVIDIA; separate CUDA and HIP builds | Its own checkpoints and quants | Source build | Apache-2.0 | Heterogeneous execution across a discrete card, an iGPU, and SSD. |
-| StrixFold | [Shoestring-dev/StrixFold](https://github.com/Shoestring-dev/StrixFold) | Two Strix Halo boxes (`gfx1151`), 128 GB each, USB4 link | EXL3 DeepSeek-V4.1-Flash pack plus Engram shards | Source build | Apache-2.0 | Two-box tensor parallel over consumer USB4, with Strix Halo kernels for one large MoE. |
-| QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | NVIDIA RTX 3090 (`sm_86`), Linux; two or three cards for Flash-Next | INT4 checkpoints and converted Flash-Next weights | Source build or container image | PolyForm Noncommercial 1.0.0 | Model-specific multi-GPU serving over PCIe, with MTP and conversation caching. |
-| NInfer | [Neroued/ninfer](https://github.com/Neroued/ninfer) | One NVIDIA RTX 5090 (`sm_120a`) | Own `.ninfer` artifacts | Source build only | Apache-2.0 | Single-GPU residency and long-context reuse behind a deliberately small product boundary. |
-| Infernix | [Wallawalla47/Infernix](https://github.com/Wallawalla47/Infernix) | One NVIDIA RTX 50-series GPU (tuned on the 5090) | Own `.infernix` artifacts, plus NInfer `.ninfer` | Source build, release zip | Apache-2.0 | Flash-Next on one 32 GB card, with a prefix cache built for Qwen's linear-attention layers. |
+| StrixFold | [Shoestring-dev/StrixFold](https://github.com/Shoestring-dev/StrixFold) | Two Strix Halo boxes (`gfx1151`), 128 GB each, USB4 or RDMA link | EXL3 DeepSeek-V4.1-Flash pack plus Engram shards | Source build | Apache-2.0 | Two-box tensor parallel over consumer USB4 or RDMA, with Strix Halo kernels for one large MoE. |
+| QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | NVIDIA RTX 30/40/50, Linux and Windows; one to four cards | INT4/INT8/NF4/KF checkpoints, GGUF, safetensors | Source build, container image, Windows installer | MIT (PolyForm Noncommercial through 1.3.5.7) | Seven model-specific engines behind one server, with multi-GPU serving, Windows support, and quality reports. |
+| NInfer | [Neroued/ninfer](https://github.com/Neroued/ninfer) | RTX 5090 (`sm_120a`) or one/two DGX Sparks (`sm_121a`) | Own v3 `.ninfer` artifacts | Source build; official HF artifacts | Apache-2.0 | Single-GPU and two-Spark serving for selected Qwen/GLM/Inkling models, with residency and long-context reuse. |
+| NInfer-all | [iamwavecut/ninfer-all](https://github.com/iamwavecut/ninfer-all) | NVIDIA Pascal to consumer Blackwell, 8 GB+, up to 8 GPUs; Linux/Windows | Own artifacts and GGUF block formats | Release packages, Docker, source build | Apache-2.0 | One NInfer lineage across GPU generations, with RAM/disk experts and multi-GPU splitting. |
+| Infernix | [Wallawalla47/Infernix](https://github.com/Wallawalla47/Infernix) | One NVIDIA RTX 50-series GPU (5090 and similar RTX PRO 6000 Blackwell) | Own `.infernix` artifacts, plus NInfer `.ninfer` | Source build, release zip | Apache-2.0 | Qwen and Inkling agent serving on one 32 GB card, with a prefix cache built for linear-attention layers. |
 | Hyperflare (Flare) | [NVIDIA/hyperflare-inference](https://github.com/NVIDIA/hyperflare-inference) | NVIDIA SM103/SM120/SM121 only (Blackwell generation) | Its own exported runtime core (`.safetensors`) | Source build, prebuilt Linux/Windows binaries, Dockerfile, Windows client | Apache-2.0 | Prepared CUDA-graph serving from a Python-free Rust runtime, with complete conversation state and multi-Spark tensor parallelism. |
-| CapyFlash | [ValerioDolci/capy-flash](https://github.com/ValerioDolci/capy-flash) | NVIDIA RTX 50-series (`sm_120`), 16 GB cards, one or two | Own `.ninfer` artifacts, converted from NVFP4 or GSQ checkpoints | Installer script, release tarball, Docker | Apache-2.0 | A 125B MoE on consumer 16 GB cards, with agent-session serving. |
-| Xolotl | [Indras-Mirror/Xolotl](https://github.com/Indras-Mirror/Xolotl) | NVIDIA, compute capability 7.5+, 24 GB measured | Own GSQ quants, plus GGUF | Source build | MIT | A 552B MoE on one 24 GB card, by tiering experts across VRAM, RAM, and NVMe. |
-| Basalt | [jesdga95/basalt](https://github.com/jesdga95/basalt) | NVIDIA Blackwell (`sm_120`; `sm_121` on DGX Spark / RTX Spark), one or two cards | One `.basalt` pack per model | Source build | MIT | One-file model packs, and a second GPU used as an expert tier rather than a parallel rank. |
+| CapyFlash | [ValerioDolci/capy-flash](https://github.com/ValerioDolci/capy-flash) | NVIDIA RTX 50-series (`sm_120`), 16 GB cards, one or two; Linux | Own `.ninfer` artifacts, converted from NVFP4 or GSQ checkpoints | Installer script, release tarball, Docker | Apache-2.0 | Five models on consumer 16 GB cards, with host-RAM expert offload and agent-session serving. |
+| Seppia | [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) | NVIDIA RTX 3090/4090/Blackwell (`sm_86`/`sm_89`/`sm_120`/`sm_120a`), Linux/Windows | Qwen4/Inkling checkpoints, GGUF, safetensors, EXL3 | Prebuilt binaries, source build | BUSL-1.1 (Apache-2.0 after 4 years) | A zero-runtime C++ engine for Qwen4 and Inkling, with expert LRU spill for 12/16 GB cards. |
+| FreeToken | [FlashML-org/FreeToken](https://github.com/FlashML-org/FreeToken) | NVIDIA RTX 30/40/50, Linux/Windows; AMD ROCm WIP | HF safetensors and GGUF | PyPI/uv, desktop app, source build | Apache-2.0 | Edge-native MoE serving with CPU-GPU co-execution, semantic checkpoints, and elastic VRAM. |
+| qwen38-megakernel | [cutlerbenjamin1-cmd/qwen38-megakernel](https://github.com/cutlerbenjamin1-cmd/qwen38-megakernel) | One 24 GB NVIDIA Ampere+ GPU (RTX 3090 tuned); Linux/Windows | Qwen3.8-27B GGUF | Prebuilt packages, source build | AGPL-3.0 | Bit-exact MTP speculation and full 262K context for Qwen3.8-27B on one 24 GB card. |
+| Penny Royal | [jpezzulli/pennyroyal](https://github.com/jpezzulli/pennyroyal) | One RTX PRO 6000 Blackwell 96 GB (`sm_120`); two-GPU recipe documented | Qwen3.8-Flash-Next ModelOpt NVFP4 | Docker, native launchers, source build | Apache-2.0 | 524K-context Qwen3.8-Flash-Next serving with HiCache/NIXL persistence and qualification gates. |
+| Hyperburst | [aiueo52/sglang-rtxpro6000](https://github.com/aiueo52/sglang-rtxpro6000) (branch `flash-next-fast`) | One RTX PRO 6000 Blackwell 96 GB | Qwen3.8-Flash-Next NVFP4 | Source build, SGLang fork | Apache-2.0 | Editioned SM120 SGLang optimization stack, public MTP head, and HyperLoop adapters. |
+| Xolotl | [Indras-Mirror/Xolotl](https://github.com/Indras-Mirror/Xolotl) | NVIDIA compute capability 7.5+, 24 GB measured; Linux, Windows 11 for DeepSeek | Own XQ/GSQ quants, EXL3, and GGUF | Source build | MIT | A 552B MoE on one 24 GB card, plus a growing per-model roster, by tiering experts across VRAM, RAM, and NVMe. |
+| Basalt | [jesdga95/basalt](https://github.com/jesdga95/basalt) | NVIDIA Blackwell (`sm_120`; `sm_121` on DGX Spark / RTX Spark), one or more cards | One `.basalt` pack per model | Source build, release archives | MIT | One-file model packs, with peer/split/pool multi-GPU modes and an older-card expert tier option. |
 | MegaCapybara | [perkel666/MegaCapybara](https://github.com/perkel666/MegaCapybara) | NVIDIA RTX 5090, Windows 11 and Linux | Own MXFP4/MXFP6 conversions | Prebuilt binaries, HF quants | MIT | Many coding agents on one 5090, with a launcher that prices each setting. |
 | Decapybara | [giveen/Decapybara](https://github.com/giveen/Decapybara) | One RTX 5090 (`sm_120`), Linux x86_64 | MegaCapybara `.mcapy` containers | Source build | Not stated | A readable reconstruction of a closed engine's server and kernel structure. |
-| SparkInfer | [gittensor-ai-lab/sparkinfer](https://github.com/gittensor-ai-lab/sparkinfer) | NVIDIA Blackwell (`sm_120`), 32 GB | In-house NVFP4 or FP8 checkpoints | Container image | MIT | A short model list optimized under an automated per-PR eval. |
+| SparkInfer | [gittensor-ai-lab/sparkinfer](https://github.com/gittensor-ai-lab/sparkinfer) | NVIDIA Blackwell (`sm_120`), desktop RTX to RTX PRO 6000; 32 GB for full 262K | In-house NVFP4 or FP8 checkpoints | Container image | MIT | A short model list optimized under an automated per-PR eval. |
 | tqLLM | [turbo-tan/tqllm](https://github.com/turbo-tan/tqllm) | NVIDIA RTX 30 or newer with 24 GB, or a GB10; Linux | TurboQuant TQ3/TQ4 GGUF | Source build, Docker, release images | Apache-2.0 | A 3-bit 27B and Flash-Next on one 3090, with a built-in request monitor. |
 | fngine | [satellitedown/fngine](https://github.com/satellitedown/fngine) | One RTX 5090 (`sm_120a`), ~60 GiB host RAM, AVX-512 CPU | Its own pack, built from upstream IQ GGUF shards | Source build, pinned installer | Apache-2.0 | Keeping native IQ expert formats while splitting experts across GPU and CPU. |
-| FastLocalExperts | [sirfyyn/FastLocalExperts](https://github.com/sirfyyn/FastLocalExperts) | One 32 GB GPU plus 120 GB RAM | Its own FLE-IQ3_M GGUF | Source build, releases | MIT | A hot-expert GPU cache in a llama.cpp fork, documented with a measured report. |
+| FastLocalExperts | [sirfyyn/FastLocalExperts](https://github.com/sirfyyn/FastLocalExperts) | One 32 GB GPU plus 120 GB RAM; Qwen4 dense line on 16-32 GB cards | Own FLE GGUF quants | Source build, releases, FLE Link | MIT | A hot-expert GPU cache in a llama.cpp fork, documented with a measured report, plus a dense Qwen4 line. |
 | lean-qwenflash | [MaxDevv/lean-qwenflash](https://github.com/MaxDevv/lean-qwenflash) | One NVIDIA card with 16 GB VRAM, 8 GB host RAM, NVMe | EXL3 quant plus its own packed expert store | Source build | Not stated; ExLlamaV3 is MIT | A 125B MoE at full 262k context inside 8 GB of host RAM, by streaming experts from NVMe to the GPU. |
-| ink4060ti | [lzsnolimit/ink4060ti](https://github.com/lzsnolimit/ink4060ti) | RTX 4060 Ti or 5060 Ti 16 GB (`sm_89`/`sm_120a`), Windows x64 | Own `.ik4060` pack, built from the model's safetensors | Release zip with a scripted, hash-pinned weight download | Apache-2.0 | Inkling 2 Mini fully resident on one 16 GB card, behind a zero-dependency Windows install. |
+| ink4060ti | [leochencipher/ink4060ti](https://github.com/leochencipher/ink4060ti) | RTX 4060 Ti or 5060 Ti 16 GB (`sm_89`/`sm_120a`), Windows x64 | Own `.ik4060` pack, built from the model's safetensors | Release zip with a scripted, hash-pinned weight download | Apache-2.0 | Inkling 2 Mini fully resident on one 16 GB card, with 4-way joint batching and a zero-dependency Windows install. |
+| Betelgeuse | [Betelgeuse-AI/Betelgeuse](https://github.com/Betelgeuse-AI/Betelgeuse) | NVIDIA RTX 20-50, SM86 reference; Linux, Windows GGUF packages | Qwen4 GGUF, native Inkling safetensors, generic GGUF | Release installer, source build | MIT | Host-backed NVFP4 KV (BasinKV) and native Inkling on 12 GB cards. |
+| llamAmpere | [JakeATX/llamAmpere](https://github.com/JakeATX/llamAmpere) | NVIDIA RTX 30-series (Ampere, `sm_86`), 8-24+ GB; Linux/Windows/Docker | GGUF, EXL3, EXL3-KFC safetensors | Prebuilt archives, Docker, source build | MIT | Ampere-tuned llama.cpp with 4-bit KV, tiered KV, expert streaming, and P2P multi-GPU. |
 | Splash | [incoai/splash](https://github.com/incoai/splash) · [blog](https://inco.ai/blog/splash/) | Apple silicon, M3 or newer, 24–48 GB | Unsloth GGUF, MLX, NVFP4, Ternary Bonsai 2 | Homebrew | Apache-2.0 | Per-model Metal kernels and drafts behind one agent-ready server. |
-| MTPLX | [youssofal/MTPLX](https://github.com/youssofal/MTPLX) · [mtplx.com](https://www.mtplx.com/) | Apple silicon, 16 GB and up | MLX quants | Mac app, PyPI | Apache-2.0 | Native MTP speculation that keeps the model's own sampling distribution. |
+| MTPLX | [youssofal/MTPLX](https://github.com/youssofal/MTPLX) · [mtplx.com](https://www.mtplx.com/) | Apple silicon, M1–M5, 16 GB and up; macOS 14+ | MTPLX MLX packs | Mac app, Homebrew, PyPI | Apache-2.0 | Lossless MTP/DFlash2 speculation and Qwen4/Flash-Next/Inkling packs on Apple Silicon. |
 | llama.cpp | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | Almost everything: CPU, NVIDIA, AMD, Apple, Intel, RISC-V, mobile | GGUF | Source, prebuilt binaries, Docker, curl installer | MIT | Breadth. The reference GGUF runtime and quant zoo. |
-| Strata | [Niko1221/Strata](https://github.com/Niko1221/Strata) | NVIDIA RTX 20–50, AMD RX 6800+/R9700/RX 9000, Intel Arc, Apple Silicon, Strix Halo; Windows, Linux, macOS | GGUF, from a curated model set | Desktop app, one-line CLI installer, source build | MIT | One 125B MoE on almost any consumer PC, with agent setup included. |
+| Strata | [Niko1221/Strata](https://github.com/Niko1221/Strata) | NVIDIA RTX 20–50, AMD RX 6800+/R9700/RX 9000, Intel Arc, Apple Silicon, Strix Halo; Windows, Linux, macOS | GGUF, from a curated model set | Desktop app, one-line CLI installer, source build | MIT | A curated set of frontier MoEs on almost any consumer PC, with agent setup included. |
+| Project Maya | [mw00/project-maya](https://github.com/mw00/project-maya) | NVIDIA cc 7.0+ up to 16 GPUs; AMD RDNA3/4 and Strix/Gorgon Halo; Windows/Linux; Intel Arc preview | Maya quants, GGUF, EXL3, FITQ | Setup script, source build | MIT; Qwen4/Mistral engines under Maya Attribution 1.0 | 700B-class MoEs and dense models on consumer memory pools, with per-model engines and calibration. |
+| PolyStrata | [simplexai-labs/PolyStrata](https://github.com/simplexai-labs/PolyStrata) | NVIDIA RTX 20-50, AMD RX 6000-9000/Strix Halo, Apple M1-M5; Windows/Linux/macOS | GGUF, curated packs | One-click installers, source build | MIT | Broad model roster on 8 GB cards with shared RAM/VRAM and model switching. |
+| RustingStrata | [RustingStudio/RustingStrata](https://github.com/RustingStudio/RustingStrata) | NVIDIA Pascal+ (CUDA), Vulkan (Intel Arc etc.), HIP experimental; Windows/Linux | GGUF | Installer, AUR, source build | RustingStrata License 1.0 (source-available) | A pure-Rust GGUF engine with CPU-GPU expert overlap, broad model support, and batched serving. |
+| Kyojin | [Yamz-Labs/kyojin](https://github.com/Yamz-Labs/kyojin) | AMD Strix Halo, NVIDIA RTX 3090, Apple M5 Ultra | EXL3 packs, Hy4 GGUF | Source build, HF packs | MIT | 100 GB-class models on one desktop, with per-platform ports and quality/long-context reports. |
 | ds4 (DwarfStar) | [antirez/ds4](https://github.com/antirez/ds4) | Metal on Apple Silicon, CUDA including multi-GPU, ROCm on Strix Halo | Its own GGUF releases | Source build, one `make` target per platform | MIT | A few large models on consumer hardware, with SSD streaming and multi-machine tensor parallelism. |
 | vLLM | [vllm-project/vllm](https://github.com/vllm-project/vllm) · [docs](https://docs.vllm.ai/) | NVIDIA, AMD, Intel GPUs and CPUs | HF checkpoints, many quant formats | pip/uv, container, source | Apache-2.0 | Serving throughput at scale: paged KV, continuous batching, every parallelism axis. |
 | SGLang | [sgl-project/sglang](https://github.com/sgl-project/sglang) · [docs](https://docs.sglang.io/) | NVIDIA, AMD Instinct, TPU, Intel, Apple Silicon, Ascend | HF checkpoints | Docker, pip/uv, source | Apache-2.0 | Prefix-heavy agentic serving through a radix cache and a structured-generation frontend. |
-| ExLlamaV3 | [turboderp-org/exllamav3](https://github.com/turboderp-org/exllamav3) · [TabbyAPI](https://github.com/theroyallab/tabbyAPI/) | NVIDIA consumer GPUs (CUDA only) | EXL3 quants, HF checkpoints | Wheels, PyPI, source | MIT | Quality per bit (EXL3/QTIP), plus consumer tensor and expert parallelism. |
-| TensorFold | [ashhart/TensorFold](https://github.com/ashhart/TensorFold) · [tensorfold.dev](https://tensorfold.dev/) | Apple Silicon (Metal) and NVIDIA (CUDA, incl. GB10) | MLX and HF checkpoints | Homebrew, release archives, desktop app | Apache-2.0 | One Zig binary across Metal and CUDA, with explicit capacity reporting. |
-| kvmem | [kvmem/kvmem](https://github.com/kvmem/kvmem) | NVIDIA (Windows packages); llama.cpp on CUDA, ROCm beta | Whatever the backend loads | Windows packages, source build | Not stated | Virtualizing KV history across RAM and SSD with backend-exact restore. |
+| ExLlamaV3 | [turboderp-org/exllamav3](https://github.com/turboderp-org/exllamav3) · [TabbyAPI](https://github.com/theroyallab/tabbyAPI/) | NVIDIA Turing+ (CUDA, Linux/Windows); AMD RDNA (ROCm, Linux) | EXL3 quants, HF checkpoints | Wheels, PyPI, source | MIT | Quality per bit (EXL3/QTIP), plus consumer tensor and expert parallelism. |
+| TensorFold | [ashhart/TensorFold](https://github.com/ashhart/TensorFold) · [tensorfold.dev](https://tensorfold.dev/) | Apple Silicon (Metal), NVIDIA (CUDA, incl. GB10), AMD (ROCm/HIP) | MLX, HF, NVFP4, EXL3, and other checkpoints | Homebrew, release archives, desktop app | Apache-2.0 | One Zig binary across Metal, CUDA, and HIP, with explicit capacity reporting. |
+| kvmem | [kvmem/kvmem](https://github.com/kvmem/kvmem) | NVIDIA CUDA, AMD ROCm/HIP; Windows packages and Linux source | Whatever the backend loads (PolyStrata, NInfer, radiance, llama.cpp) | Windows packages, source build, Docker | Apache-2.0 | Virtualizing KV history across RAM and SSD across four backends with backend-exact restore. |
 
 ## AMD-focused engines
 
@@ -161,8 +175,11 @@ qualified, Strix Halo (`gfx1151`) only.
 
 A deliberately vertical engine: one APU, and a short curated list of models per
 size class rather than a general model loader. Text, speech recognition,
-speech synthesis, embeddings, image generation, and video are all first-class
-under one `gufo serve` with an OpenAI-compatible API.
+speech synthesis, embeddings, reranking, image generation, and video are all
+first-class under one `gufo serve` with an OpenAI-compatible API. Linux is the
+built-and-tested target; a native Windows build exists. A model can also span
+two Strix Halo machines joined by USB4 (documented for DeepSeek-V4.1 Flash and
+Qwen3.8-Flash-Next).
 
 Strengths:
 
@@ -176,17 +193,21 @@ Strengths:
 - **Reproducible builds.** Nix pins the whole toolchain and carries a ROCr
   queue-memory patch for Strix Halo; a plain CMake build uses the same source,
   flags, and install rules.
-- **Multi-modality in one binary** — the audio, embedding, image, and video
-  models are served by the same engine, not a stack of separate projects.
+- **Multi-modality in one binary** — the audio, embedding, reranking, image,
+  and video models are served by the same engine, not a stack of separate
+  projects. Loom text packages run on AMD Loom kernels, and an extension
+  registry installs additional models without changing Gufo.
 
 Limits that matter for comparison:
 
 - Portability is not a goal. Smaller-memory Strix configurations should work,
   but no other GPU is a target.
 - The model list is intentionally short; an arbitrary GGUF is not the use case.
-- Two unmerged variants cover the edges: a
-  [Windows port](https://github.com/pixmaate/gufo) and
-  [RDMA for dual Strix Halo](https://github.com/neuhaus/gufo).
+  Extensions and Loom packages widen it, but each has its own compatibility
+  and weight-license terms.
+- The two-machine path is documented for DeepSeek-V4.1 Flash and
+  Qwen3.8-Flash-Next; other models stay single-machine. Windows is a native
+  build path rather than the tested Linux release target.
 
 ### halogen
 
@@ -195,9 +216,11 @@ Limits that matter for comparison:
 and benchmark tooling are closed source; documentation and benchmark scripts are
 public.
 
-A single-model, single-GPU engine: Qwen3.8-Flash-Next on Strix Halo, with every
-kernel written for that one GPU and that one model family. There is no
-portability layer and no fallback path, by design.
+A Qwen-family, single-GPU engine on Strix Halo, with every kernel written for
+that one GPU and that one model family. It ships its own `.hgn` checkpoints for
+Qwen3.8-Flash-Next, Qwen3.8-27B, and Qwen4-35B-A3B (with images, LoRA, a
+calibration quantizer, and Loom programs), plus small models on the NPU.
+There is no portability layer and no fallback path, by design.
 
 Strengths:
 
@@ -211,6 +234,8 @@ Strengths:
   draft sources.
 - **Reads a llama.cpp GGUF of the same model** directly since 0.7.0, so an
   existing file can run on these kernels with no conversion step.
+- **Multi-session Qwen4 serving.** Qwen4-35B-A3B runs many sessions at once
+  with its own drafter, and images since 0.22.2.
 - **Publishes its own precision accounting** by tensor family rather than
   quoting a format name.
 
@@ -218,8 +243,9 @@ Limits that matter for comparison:
 
 - Closed source. Its mechanisms can be read about but not ported, and the EULA
   governs use of the binary.
-- One model family. A Flint (40B MoE) preview image exists; that is the extent
-  of the model surface.
+- Qwen family only. The main image covers three checkpoints plus GGUF of the
+  same models and small NPU models; a separate Flint (40B MoE) preview image
+  exists.
 - Its published benchmark script is the audited example of the protocol
   confounds listed in
   [QWEN4EXP-EXTERNAL-FORKS-REVIEW.md](../archive/QWEN4EXP-EXTERNAL-FORKS-REVIEW.md#reading-any-external-throughput-row-protocol-confounds).
@@ -290,10 +316,78 @@ Limits that matter for comparison:
 - Engine is MIT; model packs keep their own licenses (for example, the Mistral
   5 ecosystem license on NemoChonk).
 
+### fastasfuck
+
+[`Cheblan/fastasfuck`](https://github.com/Cheblan/fastasfuck) — AGPL-3.0,
+source-built or container image for Arch-compatible Linux on AMD Strix Halo
+(`gfx1151`, 128 GB). The project targets heavy concurrent coding workloads
+(OpenCode 2, Codex CLI, Cursor) and plans unified-memory allocations
+statically at startup.
+
+Strengths:
+
+- **Three hybrid MoE models as first-class targets**: Qwen4-35B-A3B,
+  Qwen3.8-Flash-Next, and Mistral 5 Nano, each with its own `weights.faf`,
+  n-gram table where applicable, and in-engine vision tower. Legacy `.strixw`
+  packages load directly without reconversion.
+- **Multi-session serving and cache tiers.** A pre-committed Q8 paged KV pool,
+  hot prompt-cache snapshots in RAM, and per-conversation checkpoints/deltas
+  are sized per model, with a deficit-round-robin arbiter that slices long
+  prefills so decode streams do not stall.
+- **Agent APIs and speculation.** OpenAI Chat/Completions/Responses (HTTP and
+  WebSocket, `previous_response_id`) and Anthropic Messages for Claude Code and
+  opencode, vision on by default, MTP with two-stage Act-PCA vocabulary heads,
+  lossless suffix drafting, and `lm_head`-only LoRA.
+- **Long context.** 1M native on Qwen4-35B-A3B and Mistral 5 Nano; 262K native
+  or 512K YaRN on Qwen3.8-Flash-Next, with chunked Q8 KV.
+
+Limits that matter for comparison:
+
+- One machine class: Arch-compatible Linux on Strix Halo 128 GB (`gfx1151`),
+  with DRAM budgets planned for 128 GB.
+- Three curated models and own `.faf` packs (plus legacy `.strixw`); arbitrary
+  GGUF is not the target.
+- LoRA support currently accepts `lm_head`-only adapters, not attention/MLP/MoE
+  adapters.
+- Benchmarks and losslessness claims are author-reported; engine is AGPL-3.0.
+
+### Crucible
+
+[`jaedync/crucible-strix-halo`](https://github.com/jaedync/crucible-strix-halo) —
+Apache-2.0, native C++20/HIP plugins loaded by a Rust server, targeting AMD
+Strix Halo (`gfx1151`) with 96 or 128 GB on Linux x86_64 and ROCm 10.2.
+
+Strengths:
+
+- **Six model families with per-model packs**: Qwen4-35B-A3B,
+  Qwen3.8-Flash-Next, Inkling-2-Mini, GLM-5.3-Flash, DeepSeek-V4.1-Flash
+  (with 189 GiB NVMe for experts), and Mistral 5 Nano (NemoChonk). Loads EXL3
+  packs and native MXFP4/Q8_G64 plugins.
+- **Exact speculative decoding** with MTP and DFlash2: the target model verifies
+  every draft token.
+- **Tiered memory and SSD KV cache** for multi-turn resume across restarts, up
+  to 16 concurrent sessions.
+- **Agent-facing API surface**: OpenAI Chat/Responses and Anthropic Messages
+  with streaming, tools, reasoning effort, vision, `--lora`, and `--ablate`,
+  plus the separate Kiln multi-model dashboard/gateway.
+- **SHA-256-verified installer** and in-place model switching/updates.
+
+Limits that matter for comparison:
+
+- Research software for one GPU architecture (`gfx1151`) and 96/128 GB
+  configurations; ROCm 10.2 is required.
+- Large per-model storage footprint (31 to 125 GB per model, 305 GiB for
+  DeepSeek) plus up to 200 GiB reserved for KV cache.
+- The source includes experimental Qwen4-27B code, and the local server listens
+  on `127.0.0.1` without TLS or a key unless configured.
+- Benchmarks are author-reported, and model weights keep their own licenses.
+
 ### hipfire
 
 [`warpfront/hipfire`](https://github.com/warpfront/hipfire) — Rust runtime plus
-hand-written HIP kernels, Apache-2.0, dynamically loaded ROCm.
+hand-written HIP kernels, Apache-2.0, dynamically loaded ROCm. Tuned first for
+RDNA (RDNA1-4) with Vega/CDNA support; validated routes center on `gfx1100`,
+`gfx1151`, and `gfx1201`.
 
 The closest architectural peer on this list. It ships its own runtime, model
 implementations, quantization formats (MQ3–MQ6, MQ4R, MFP4), typed kernel
@@ -306,11 +400,12 @@ Strengths:
 - **Own formats end to end.** Repacking, quantization, and kernels are designed
   together, which is why it can carry formats that GGUF does not express.
 - **Ships the hard features, not just the kernels**: speculative decoding with
-  DFlash draft models and native MTP heads, expert parallelism across 2–8 GPUs,
-  and an OpenAI-compatible daemon, behind one CLI (`pull`, `run`, `chat`,
-  `serve`, `bench`, `quantize`).
-- **A curated registry** of models, quant tiers, and draft sidecars, with a
-  per-GPU pick-a-model guide.
+  DFlash draft models and native MTP heads, expert parallelism and dense tensor
+  parallelism on RDNA4, image generation (FLUX, measured on RDNA3/3.5), and an
+  OpenAI-compatible daemon behind one CLI (`pull`, `run`, `chat`, `serve`,
+  `bench`, `quantize`, `img`).
+- **A 94-entry curated registry** of models, quant tiers, and draft sidecars,
+  with a per-GPU pick-a-model guide.
 - **Redline**, a retained-PM4 replay transport that removes launch overhead
   after the ordinary graph is proven safe, with a published graft contract
   covering ROCr/HSA resource ownership, artifact and kernarg identity, and
@@ -324,47 +419,52 @@ Limits that matter for comparison:
 - Model support is the registry. An arbitrary GGUF is not the entry point; you
   quantize into its formats first.
 - Several headline routes are architecture-gated (`gfx1201`-only prefill paths,
-  `gfx1151`-only sidecars and NPU routes), so a cross-GPU comparison has to
-  check which route actually ran.
-- Multi-GPU expert parallelism is opt-in and described as experimental.
+  `gfx1151`-only sidecars and NPU routes; RDNA1/2 routes are resolve-tested on
+  CPU, not validated on hardware), so a comparison has to check which route ran.
+- Multi-GPU expert/tensor parallelism is opt-in and described as experimental.
 
 ### radiance
 
-[`StillDeadcode/radiance`](https://codeberg.org/StillDeadcode/radiance) — C++
-and HIP, Apache-2.0. AMD GPUs; the bundled kernels target RDNA4 (`gfx1200`,
-`gfx1201`).
+[`StillDeadcode/radiance`](https://codeberg.org/StillDeadcode/radiance) — C++20
+and HIP, Apache-2.0. AMD RDNA2/3/3.5/4 (`gfx1030`-`gfx1036`, `gfx110x`,
+`gfx1150`/`gfx1151`, `gfx1200`/`gfx1201`), Vega 20 (`gfx906`), and CDNA1
+(`gfx908`), plus an x86-64 AVX-512/AVX2/AVX/scalar CPU fallback.
 
-An inference server that covers more than text: language models plus image,
-video, speech, and music generation, behind one HTTP API that speaks OpenAI's
-chat, completions, Responses, images, audio, and video APIs, Anthropic's
-Messages API, and llama-server's native one. Model architectures, kernel
-libraries, and quantisers are `.so` plugins, and the bundled ones are built and
-loaded the same way a third party's would be.
+An inference server that covers more than text: language and
+vision-language models, embeddings, rerankers, speech recognition,
+text-to-speech, music, image, video, and 3D generation behind one process and
+one port. The API speaks OpenAI, Anthropic, vLLM, and llama-server dialects.
+Model architectures, kernel libraries, and quantisers are `.so` plugins using
+a stable C ABI, and the bundled ones are built and loaded the same way a third
+party's would be.
 
 Strengths:
 
-- **A plugin boundary that is actually exercised.** The in-tree kernels
-  (`libr4d`) and model plugins go through the same loader as an external one, so
-  a new architecture or a new AMD family is a plugin rather than a branch in
-  dispatch code.
-- **Multi-modal breadth on one server**: image generation and editing, video
-  with stereo audio, speech synthesis, music, OCR, and embeddings beside chat.
-- **An honest fallback.** The engine starts on any AMD family, and a machine
-  with no GPU builds the AVX-512/AVX2 host backend that serves every model —
-  slowly for the 27B, but it runs.
-- **Quantisation recipes published per model** — FP8, MXFP4 through AMD Quark
-  AWQ, GPTQ int4, w4a8, and ParoQuant learned rotations — each with a `.rad`
-  container and a compose file.
+- **A plugin boundary that is actually exercised.** In-tree kernels (`libr4d`,
+  `libr3d`, `libr2d`, `libhalo`, `libv20`, `libcdna`, `libgeneric`) and model
+  plugins go through the same loader as an external one, so a new architecture
+  or AMD family is a plugin rather than a branch in dispatch code.
+- **Multi-modal breadth on one server**: image generation/editing and
+  upscaling, video with stereo audio, speech synthesis and ASR, music, 3D shape
+  generation, OCR, embeddings, and rerankers beside chat.
+- **An honest fallback.** `libgeneric` supplies hardware-neutral HIP kernels,
+  and a machine with no GPU builds the x86 host backend that serves every model.
+- **Quantisation recipes published per model** — BF16, IQ8R, IQR-V4, EXL3-V3,
+  and GGUF containers with a `rad-convert` tool and recipes.
 - **Speculation as a menu, not a mode**: MTP, DFlash, DFlash2, and DSpark,
-  chosen per model.
+  chosen per model; multi-model configs can load and swap models behind one
+  port.
 
 Limits that matter for comparison:
 
-- The bundled device kernels are RDNA4 only. Another AMD family needs a kernel
-  library that does not ship here.
-- `.rad` containers are the entry point; it is not a GGUF runner.
-- Distributed as Compose files rather than a package, with the documented serve
-  flags sized for two 32 GB R9700s.
+- `.rad` containers and unquantised Hugging Face checkpoints are the entry
+  point; legacy 1.x block-FP8/MXFP4/M2XFP4/ParoQuant containers are refused at
+  startup, and it is not a general GGUF runner.
+- Distributed as Compose files (`tp1`/`tp2`/`tp4`) or source builds; the Docker
+  image bundles kernels for a subset of targets (`gfx1201`, `gfx12-generic`,
+  `gfx11-generic`, `gfx1150`, `gfx1151`).
+- Hardware support varies by kernel library; CPU fallback is slow for larger
+  models, and kernel coverage per AMD family is not uniform.
 
 ### Brilliance
 
@@ -433,29 +533,39 @@ Limits that matter for comparison:
 ### paiton-vllm-plugin
 
 [`Eliovp-BV/paiton-vllm-plugin`](https://github.com/Eliovp-BV/paiton-vllm-plugin)
-— Apache-2.0, a vLLM plugin plus per-model guides for AMD Radeon.
+— Apache-2.0, a vLLM plugin plus per-model Docker launchers and guides for AMD
+RDNA4 Radeon cards. Primary target is one or two Radeon AI PRO R9700 (32 GB);
+RX 9070/XT 16 GB is supported for Inkling 2 Mini, and Linux is required.
 
-A vendor-shaped package: one plugin and a set of Docker launchers per model,
-each pinning the runtime that model was qualified in, for R9700 cards. It also
-ships image and video packages driven through ComfyUI or a CLI. It does not
-install or replace vLLM, PyTorch, or ROCm.
+A vendor-shaped package: chat and coding models run in vLLM with the Paiton
+plugin and its own W3A8/W4A8 kernels behind an OpenAI-compatible API, while
+image, video, and 3D models ship with an API, CLI, or ComfyUI workflow. Each
+model has a Docker launcher pinning the runtime it was qualified in. It does
+not install or replace vLLM, PyTorch, or ROCm.
 
 Strengths:
 
-- **Per-model guides with benchmark tables**, so choosing between an accuracy,
-  a speed, and a long-conversation profile is documented rather than guessed.
-- **Containers that carry their own runtime**, which takes the ROCm and PyTorch
-  version matrix out of the user's problem.
-- **A path for existing vLLM users**: the pip-installable plugin adds named
-  presets to an environment you already have.
-- **Coverage past chat**: FLUX and Qwen-Image for images, Wan and MiniMax H3 for
-  video, plus a meeting-notes preview.
+- **Qwen4-35B-A3B on one R9700** with 3-bit or 4-bit weights, a default
+drafter, fast prefill, 262K/499K per-request context, optional vision, prefix
+caching, and low-refusal weight sets.
+- **Per-model guides with benchmark tables**, so choosing between accuracy,
+  speed, and long-conversation profiles is documented rather than guessed.
+- **Containers that carry their own runtime**, taking the ROCm and PyTorch
+  version matrix out of the user's problem; the plugin also works in an
+  existing vLLM environment.
+- **Coverage past chat**: Qwen3.8-27B, Inkling 2 Mini (including 16 GB cards),
+  Qwen3.8-Flash-Next on two R9700s, FLUX/Qwen-Image images, video, and 3D.
 
 Limits that matter for comparison:
 
-- R9700 only; other GPUs are explicitly unqualified.
-- One model at a time on a single card.
-- A distribution layer over vLLM, so engine-level behaviour is vLLM's.
+- RDNA4 only; R9700 is the qualified card, with RX 9070/XT 16 GB limited to
+  Inkling at one request at a time. Other GPUs are unqualified.
+- Two R9700s are needed for Flash-Next; most chat models are one model at a
+  time on a single card.
+- Fast prefill trades KV capacity and exact output for speed; `--exact-prefill`
+  restores the exact path, and 1M context requires host KV.
+- A distribution layer over vLLM, so engine-level behaviour is vLLM's; weight
+  sets and low-refusal variants carry their own terms.
 
 ### DS41Engine
 
@@ -487,6 +597,44 @@ Limits that matter for comparison:
 - About 570 GB of NVMe for the model and its Engram tables.
 - One model, and decode depends on host RAM and NVMe behaviour, so results move
   with the box.
+
+### Almond
+
+[`vincalkr/Almond`](https://github.com/vincalkr/Almond) — C++/HIP, MIT, Linux
+with ROCm (10.2 tested). Runs on one or two RX 7900 XT/XTX cards (`gfx1100`),
+with the second 24 GB card used as an expert tier; a 128 GB-class host and
+NVMe are expected for the largest models.
+
+A multi-model engine for large MoEs and dense models: DeepSeek-V4.1-Flash-1214,
+GLM-5.3-Flash, Qwen3.8-Flash-Next, Qwen4-35B-A3B, Qwen3.8-27B dense,
+Hy4-flash, and Inkling 2 Mini, using GGUF and EXL3 packs. It ships an
+OpenAI- and Anthropic-compatible server, a router serving every model at one
+address, and a terminal chat with agent mode, MCP tools, GUI control, and a
+Telegram bot.
+
+Strengths:
+
+- **Exact MoE routing**: every routed expert is computed, wherever it lives
+  (VRAM, pinned RAM, or NVMe), with no skipped experts.
+- **A multi-model router and agent chat** on top of the engine, plus
+  `almond-bench`, quantization recipes, model fetch, GPU stress tests, and disk
+  read checks.
+- **Two-card capacity**: a second 24 GB card acts as an expert tier, while the
+  primary card holds the model's hot path; one-card mode is a flag.
+- **Quality and speed reported per model** against reference checkpoints,
+  with the measurement conditions named.
+
+Limits that matter for comparison:
+
+- `gfx1100`/RDNA3 on Linux with ROCm only; a second card is an expert tier,
+  not a tensor-parallel rank.
+- Large host RAM and disk are required for the largest profiles (for example,
+  DeepSeek's engine holds roughly 94 GB of RAM and the model directory is
+  ~300 GB).
+- Model support is a curated set of seven families with per-model
+  configurations; the initial build takes tens of minutes.
+- Benchmarks are author-reported, and the local server has no API key unless
+  one is configured.
 
 ### Citron
 
@@ -579,38 +727,6 @@ Limits that matter for comparison:
 - On the 8060S the user must set the UMA frame buffer first, because Windows'
   shared GPU memory is not used for the model.
 
-### Kyojin
-
-[`Yamz-Labs/kyojin`](https://github.com/Yamz-Labs/kyojin) — Python on ROCm,
-MIT, one Strix Halo APU (`gfx1151`, Ryzen AI Max+ 395) with 128 GB of unified
-memory.
-
-An ExLlamaV3-based engine with its own EXL3 packs, aimed at 300B-class MoE
-models — 100 GB and up — on a single mini PC: Qwen3.8-Flash-Next,
-GLM-5.3-Flash, MiMo-V2.6-Flash, and an experimental 185 GB DeepSeek-V4.1-Flash
-that streams most experts from NVMe.
-
-Strengths:
-
-- **Quantization is the product.** The published packs are sized to the memory
-  the APU actually has, with an 8-bit KV cache used past 262K tokens and a
-  500K-token context path (`-c 524288`) that is a documented mode rather than a
-  stretch goal.
-- **Its benchmarks name their conditions.** Per-model prefill and decode tables,
-  a needle test at roughly 500K tokens, and a `doc/benchmarks.md` that records
-  method and sources, including which cells are warm and which are cold.
-- **A model-level refusal hook applied at load**, leaving the weights untouched,
-  with ready-made packs where that is wanted.
-
-Limits that matter for comparison:
-
-- One APU. No discrete-card path and no multi-device configuration.
-- ExLlamaV3 means PyTorch on the hot path, which is the architectural distance
-  from a torch-free engine; what `gfx1151` does here is bounded by that layer.
-- The model list is the set of packs it publishes; a new model needs an EXL3
-  conversion and a working architecture path.
-- A single lab's project rather than a community-maintained one.
-
 ### Lucebox
 
 [`Luce-Org/lucebox`](https://github.com/Luce-Org/lucebox) ·
@@ -651,10 +767,11 @@ Limits that matter for comparison:
 
 [`Shoestring-dev/StrixFold`](https://github.com/Shoestring-dev/StrixFold) — a
 Zig fork of TensorFold, Apache-2.0, targeting two Strix Halo machines
-(`gfx1151`, Radeon 8060S, 128 GB each) joined by two USB4 cables over plain
-`thunderbolt_net`. It adds a HIP backend, kernels for Strix Halo's EXL3 weights,
-sparse attention, top-k and routed experts, and tensor parallelism across the
-two boxes without CUDA, NCCL or an NVIDIA driver.
+(`gfx1151`, Radeon 8060S, 128 GB each) joined by plain USB4 networking or RDMA
+(over the USB4 cables or network cards such as ConnectX). It adds a HIP
+backend, kernels for Strix Halo's EXL3 weights, sparse attention, top-k and
+routed experts, and tensor parallelism across the two boxes without CUDA, NCCL
+or an NVIDIA driver.
 
 Serves one model family: DeepSeek-V4.1-Flash as a ~2.9 bpw EXL3 pack plus its
 Engram shards, which are not distributed with the project. Context runs to 1M
@@ -693,42 +810,63 @@ device.
 ### QEngine
 
 [`bpx03/QEngine`](https://github.com/bpx03/QEngine) — source-available
-C++/CUDA engines with a Python server, licensed under PolyForm Noncommercial
-1.0.0. The Linux build targets RTX 3090 (`sm_86`), primarily three cards over
-PCIe. It supports Qwen3.8-27B INT4 and a separate Qwen3.8-Flash-Next INT4
-engine; the latter uses its own converted weights. Source builds and container
-images are available.
+C++/CUDA engines with a Python server, MIT since 2.x (versions through
+1.3.5.7 were PolyForm Noncommercial 1.0.0). Runs on NVIDIA RTX 3000, 4000, and
+5000 series cards on Linux and Windows, one to four cards; tuned on RTX 3090.
+
+Seven model-specific engines sit behind one server: Qwen3.8-Flash-Next,
+Qwen4-35B-A3B, Qwen3.8-27B, DeepSeek-V4.1-Flash, GLM-5.3-Flash, gpt-oss-120B,
+and Inkling-2-Mini. The Windows installer sets up Qwen4-35B-A3B,
+Qwen3.8-Flash-Next, and Qwen3.8-27B with a local chat and control panel and
+needs only the NVIDIA driver; the other models are Linux-only for now. Source
+builds and container images are available, and a conversion tool imports
+fine-tunes, LoRA adapters, and W4A16 exports with a quality report.
 
 Strengths:
 
-- **Multi-GPU execution over PCIe**, including tensor parallelism for the 27B
-  and expert placement across cards for Flash-Next. A startup probe selects a
-  transfer path, with host-staged transfers when peer access is unavailable.
-- **Speculative decoding and serving**: model MTP heads and lookup drafts,
-  continuous batching, prefix reuse, and a host-memory conversation archive.
-- **Agent-facing APIs**: OpenAI- and Anthropic-compatible endpoints, tool calls,
-  structured output, and optional image input.
+- **Multi-GPU over PCIe, including mixed replicas.** Qwen4-35B-A3B can run on
+  one card, TP2, or three cards as a two-card engine plus a one-card engine
+  behind one port, trading single-conversation speed for aggregate throughput.
+  A startup probe chooses the transfer path, with host-staged transfers when
+  peer access is unavailable.
+- **Model-specific engines behind one API surface**: MTP/DFlash2/lookup
+  drafting, continuous batching, prefix reuse, dynamic conversation slots, and
+  host-memory conversation state; Qwen4 can also stream experts from NVMe with
+  16-24 GB of host RAM.
+- **Windows and Linux**, with an installer for three models on Windows and
+  OpenAI- plus Anthropic-compatible endpoints, tool calls, structured output,
+  and optional image input.
+- **Quality reported per model**: next-token KL and top-1 agreement against a
+  BF16/FP32 reference, or negative log-likelihood where a full-precision
+  reference does not fit.
+- **BYOM conversion** with verification of checkpoint formats.
 
 Limits that matter for comparison:
 
-- The build targets `sm_86` and the supported model and quantization surface is
-  narrow. The 27B single-card configuration is experimental; Flash-Next requires
-  two or three cards and substantial host memory.
-- Published performance uses peer-to-peer access with a patched driver; stock
-  GeForce drivers use a different transfer path. The license restricts use to
-  noncommercial purposes.
+- Windows covers only three of the seven models; the others are Linux-only.
+- DeepSeek-V4.1-Flash and GLM-5.3-Flash need three 24 GB cards plus about
+  170-192 GB of host RAM; gpt-oss-120B and Inkling-2-Mini are tied to compute
+  capability 8.6 (gpt-oss runs on 8.9 but is untested; Inkling is 8.6 only).
+- Checkpoints are model-specific formats (INT4/INT8/NF4/KF/INT6, or third-party
+  GGUF for DeepSeek); arbitrary checkpoints need conversion.
+- The local server has no API keys and listens on `127.0.0.1` by default; the
+  project is a single maintainer's work measured on one machine.
 
 ### NInfer
 
 [`Neroued/ninfer`](https://github.com/Neroued/ninfer) — C++/CUDA written from
-scratch, Apache-2.0, one RTX 5090 (`sm_120a`).
+scratch, Apache-2.0, targeting an RTX 5090 (`sm_120a`) or one/two DGX Sparks
+(`sm_121a`).
 
-A single-GPU engine with a deliberately small product boundary: one card, one
-resident model, one to eight execution lanes fixed at startup. It serves a
-short curated list — Qwen3.6-27B, Qwen3.8-27B, Qwen3.6-35B-A3B, and
-Qwen3.8-Flash-Next — from its own `.ninfer` artifacts, which carry the model
-configuration, encoded weights, logical bindings, and frontend resources
-together. CapyFlash, below, is its two-GPU fork.
+An engine with a deliberately small product boundary: one resident model, one
+to eight execution lanes fixed at startup, on one RTX 5090 or one/two DGX
+Sparks. It serves a curated list — Qwen3.6-27B, Qwen3.8-27B, Qwen3.6-35B-A3B,
+Qwen4-35B-A3B, Qwen3.8-Flash-Next, GLM-5.3-Flash, and Inkling-2-Mini — from its
+own v3 `.ninfer` artifacts, which carry the model configuration, encoded
+weights, logical bindings, and frontend resources together. RTX 5090 can offload
+Qwen MoE experts to CPU; Spark execution keeps selected weights on the GPU. Two
+Sparks add TP2 (optionally EP2) for Flash-Next and GLM-5.3-Flash, with GLM also
+supporting attention DP2. CapyFlash, below, is its two-GPU fork.
 
 Strengths:
 
@@ -738,12 +876,13 @@ Strengths:
   checkpoints; under pressure the scheduler reclaims retained resources before
   pausing a request, and a paused request resumes from a snapshot or by
   replaying already-committed tokens.
-- **Speculation chosen per architecture**: MTP with one to five draft windows,
-  DFlash for 35B-A3B, and DFlash2 with up to fifteen drafts on the 27B when the
-  companion weights are installed — each named for the architecture that
-  implements it, with the unsupported combinations stated.
+- **Speculation chosen per architecture**: MTP, DFlash, DFlash2, and DSpark,
+  each named for the architecture that implements it, with the unsupported
+  combinations stated.
 - **A wide KV storage choice** (BF16, INT8, FP8, NVFP4, K8V4) instead of one
   fixed dtype, so context capacity and precision are a startup decision.
+- **Two-Spark model parallelism** over RDMA (preferred) or NCCL, for models too
+  large for one Spark.
 - **A precise capability statement.** The README says which model supports
   which speculative mode, what an architecture does not support, and exactly
   where the product boundary ends.
@@ -752,8 +891,9 @@ Strengths:
 
 Limits that matter for comparison:
 
-- One RTX 5090. No multi-GPU, no distributed serving, and no other
-  architecture — the build rejects anything but `sm_120a`.
+- RTX 5090 (`sm_120a`) or one/two DGX Sparks (`sm_121a`) only — the build
+  rejects other architectures, and two-Spark mode is model-parallel rather than
+  a general cluster scheduler.
 - No install target and no packaged binary: it runs from its source build tree,
   so "how you get it" is a compiler toolchain rather than a download.
 - Residency is fixed at startup, so `--spec` and `--vision` are decisions made
@@ -764,7 +904,8 @@ Limits that matter for comparison:
   maintainer.
 
 Its fork family is the largest on this page, and a fork is usually what a
-specific hardware report means by "NInfer": `wamansou/ninfer-tp2-1m` adds
+specific hardware report means by "NInfer": `iamwavecut/ninfer-all` continues
+the line from Pascal to consumer Blackwell, `wamansou/ninfer-tp2-1m` adds
 two-GPU tensor parallelism and YaRN context scaling on the 27B,
 `ivanov84/ninfer-windows-tp2` moves that to native Windows with a pinned-host
 peer mailbox, `parallelno/ninfer-dflash2-tp2` adds DFlash2 on Windows, and
@@ -772,18 +913,54 @@ peer mailbox, `parallelno/ninfer-dflash2-tp2` adds DFlash2 on Windows, and
 this line (`ninfer-tp2`) and Infernix began as a fork as well. Compare a fork
 against the upstream commit it names, not against the current NInfer release.
 
+### NInfer-all
+
+[`iamwavecut/ninfer-all`](https://github.com/iamwavecut/ninfer-all) — Apache-2.0,
+a C++/CUDA fork continuing NInfer through the NInfer-3090 line, with the work
+of several forks credited. Runs on NVIDIA GPUs from Pascal to consumer
+Blackwell on Linux and Windows, from 8 GB of VRAM upward, and splits supported
+models across up to eight GPUs.
+
+Strengths:
+
+- **One lineage across GPU generations.** Packages ship both CUDA 12.9
+  (Pascal through Ada) and CUDA 13.4 (Turing through consumer Blackwell)
+  backends, and the launcher selects the right one for the selected cards.
+- **Small-GPU MoE recipes.** Routed experts can live in RAM or on disk, letting
+  an 8 GB card run Inkling 2 Mini or Qwen3.8-Flash-Next, and Qwen4-35B-A3B with
+  experts off-device. Sealed KV supports as little as 2 bits per value.
+- **Multi-GPU splitting and expert parallelism** across up to eight GPUs.
+- **Broad model surface**: Qwen3.5/3.6/3.8, Ternary Bonsai, Flash-Next, Qwen4,
+  Edge0, Gemma 4, Flint, Mistral 5 Nano/Flash, DeepSeek-V4.1-Flash, Hy4-Flash,
+  Inkling 2 Mini, and Dexter-1.
+- **Serving breadth**: OpenAI, Anthropic, and llama.cpp APIs, image inputs,
+  vision-embedding cache, DFlash2 drafting, and conversion/repacking to v4
+  artifacts.
+
+Limits that matter for comparison:
+
+- It is a large, fast-moving fork with many recipes and settings; the model
+  surface is the published artifact catalog rather than arbitrary checkpoints.
+- Multi-GPU support is split/EP within one host; it is not a cluster scheduler.
+- Benchmarks are author-reported, and model artifacts carry their own licenses
+  (for example, the Qwen Community License on Flash-Next).
+- The fork diverges from upstream NInfer and from the other forks; compare
+  against the commit a report names.
+
 ### Infernix
 
 [`Wallawalla47/Infernix`](https://github.com/Wallawalla47/Infernix) — C++/CUDA,
-Apache-2.0, one RTX 50-series GPU (tuned on the 5090). Grew from a NInfer fork
-into its own engine; it reads NInfer's `.ninfer` artifacts as well as its own
-`.infernix` files.
+Apache-2.0, one RTX 50-series GPU (tuned on the 5090; also targets the similar
+RTX PRO 6000 Blackwell). Grew from a NInfer fork into its own engine; it reads
+NInfer's `.ninfer` artifacts as well as its own `.infernix` files. Windows
+first, with native builds, a release zip, and a WebUI launcher; Linux and WSL2
+are supported too.
 
-Serves Qwen3.8-Flash-Next — 24,576 routed experts, far more than a 32 GB card
-holds — by keeping experts in pinned system RAM, caching the hot ones in VRAM,
-computing part of each layer's cache misses on the CPU while the rest cross
-PCIe, and reading the n-gram embedding table from NVMe. Qwen3.8-27B runs on the
-same engine.
+Serves Qwen4-35B-A3B, Qwen3.8-Flash-Next, Qwen3.8-27B, Qwen3.6,
+Ornith-1.5-122B, and Inkling 2 Mini. Qwen3.8-Flash-Next keeps experts in pinned
+system RAM (with an optional SSD tier), caches hot experts in VRAM, computes
+part of each layer's misses on the CPU, and reads its n-gram table from NVMe;
+Qwen4 and the 27B can run fully resident.
 
 Strengths:
 
@@ -793,24 +970,31 @@ Strengths:
   restart. In its own agentic replay this is what most of the time-to-first-token
   gap comes from, and it is the piece such comparisons usually turn on.
 - **Four speculative routes in one engine**: MTP, DFlash, DFlash2, and n-gram
-  copy drafting, all with exact sampling.
-- **Seven KV formats**, including `vq2` and `k4v2`, which hold several times
-  INT8's context.
+  copy drafting, all with exact sampling; `--spec auto` and `--draft-tokens
+  auto` choose per model.
+- **Many KV formats**, including rotated INT8, `vq2`/`k4v2`, and `bf16p` (BF16
+  packed losslessly into about 12 bits a value), plus persistent prefix caches.
 - **Agent-facing correctness work, not just API shape**: recovery of broken XML
   tool calls and of calls stranded in unclosed thinking, JSON Schema / GBNF /
   regex constrained decoding, thinking budgets with a repetition guard, and
   `/v1/decide` reading answers off token probabilities.
-- **Failure containment**: a failed expert read fails the requests running at
-  that moment rather than the server, and the prefix cache persists across
-  restarts.
-- **Native Windows and Linux builds**, with a release measured on the same
-  machine and link as the comparators it reports against.
+- **Runtime extras**: LoRA adapters, dynamic refusal ablation for Inkling 2 Mini
+  and Qwen4-35B-A3B, and looped recurrent-depth adapters for Qwen3.8-27B,
+  Qwen4-35B-A3B, and Qwen3.8-Flash-Next.
+- **A Windows-first launcher and API surface**: download/configure/load models,
+  live stats, and OpenAI- plus Anthropic-compatible endpoints; Linux builds from
+  source.
+- **A stated measurement basis.** Its comparisons run on one Windows 11 machine
+  and record each engine's recommended settings and drafter.
 
 Limits that matter for comparison:
 
 - It targets one RTX 50-series GPU; the README describes no multi-GPU path.
-- Its model set is Qwen3.8-Flash-Next and Qwen3.8-27B. Broader support is not
-  claimed.
+- The model set is the six listed models; broader support is not claimed.
+- Some models need substantial host RAM or NVMe for experts and n-gram tables,
+  and artifacts are Infernix-specific conversions.
+- Windows is the primary tested platform; Linux/WSL2 support is present but
+  secondary.
 - **A stated provenance.** The project says everything added since the NInfer
   fork, including most of its README, was written with AI assistance and that
   this is hobby development. That belongs beside any claim taken from it.
@@ -884,48 +1068,224 @@ Limits that matter for comparison:
 
 [`ValerioDolci/capy-flash`](https://github.com/ValerioDolci/capy-flash) — C++,
 Apache-2.0, built for RTX 50-series cards (`sm_120`) with 16 GB of VRAM, one or
-two of them.
+two of them. Linux x86_64 is the tested target; WSL2 and Windows-with-Docker
+are used, and a community native-Windows port exists but is not in the
+releases. Status v0.18.0.
 
-An inference server for two models on hardware that should not fit them.
-Qwen3.8-Flash-Next is a 125B mixture-of-experts model: capy-flash keeps the
-routed experts that do not fit in VRAM in host RAM and computes them on the
-CPU, while everything else runs on the GPU, split across two when there are
-two. Qwen3.8-27B is dense and runs entirely on the GPUs. It was `ninfer-tp2`,
-the two-GPU tensor-parallel fork of
+An inference server for five models on hardware that should not fit them:
+Qwen3.8-Flash-Next, Qwen3.8-27B, Qwen4-35B-A3B, Inkling 2 Mini, and NemoChonk
+Nano (Mistral 5 Nano). Flash-Next and NemoChonk keep routed experts that do
+not fit in VRAM in host RAM and compute them on the CPU; Qwen4 and Inkling run
+resident across two cards; the 27B is dense and runs on one or two. It was
+`ninfer-tp2`, the two-GPU tensor-parallel fork of
 [`Neroued/ninfer`](https://github.com/Neroued/ninfer), until v0.5.0.
 
 Strengths:
 
-- **Consumer-hardware MoE serving.** A 125B model on one or two 16 GB cards plus
-  64–96 GB of system RAM, with a startup check that refuses with the actual
-  numbers when the machine cannot hold it.
+- **Five models on consumer 16 GB cards.** One card covers the 3-bit 27B; one or
+  two cover Flash-Next; two cover Qwen4, Inkling 2 Mini, and NemoChonk Nano,
+  with startup checks that refuse with actual numbers when the machine cannot
+  hold a model.
 - **Agent-first serving, not just an API.** Prefix cache across turns, idle
-  conversations moved to RAM and optionally to disk instead of recomputed, and
-  an expert cache that follows the conversation. It speaks Chat Completions,
-  Responses, and Anthropic Messages, so Claude Code and Codex CLI point at it
-  without a translation layer.
-- **Tuned profiles instead of flag archaeology.** `--profile flash-next`,
-  `27b`, and `27b-16gb` expand to the tested configuration for a model and card
-  count, with one launcher per row of its hardware table.
+  conversations moved to RAM and optionally to disk instead of recomputed, KV
+  in RAM for long contexts, and an expert cache that follows the conversation.
+  It speaks Chat Completions, Responses, and Anthropic Messages.
+- **Tuned profiles instead of flag archaeology.** `--model` rows in the
+  installer and per-model launchers expand to tested configurations, with
+  `--spec auto` choosing a drafter for Inkling and MTP for NemoChonk.
 - **An installer that diagnoses the host** — GPUs, driver, AVX2/AVX-512, RAM,
   disk — before it downloads a release and one model repository.
-- **A stated measurement boundary.** Its README separates numbers measured on
-  the author's machine from user-reported ones, says when a comparison engine
-  took a route this one deliberately does not, and notes that output is not
-  bit-reproducible run to run because expert placement depends on timing.
+- **A stated measurement boundary.** Its README separates author-measured numbers
+  from user reports, states quality costs (for example, Qwen4's KL 0.095 against
+  BF16), and notes that expert placement makes output timing-dependent.
 
 Limits that matter for comparison:
 
-- NVIDIA only, and specifically `sm_120` with CUDA 13.1. There is no AMD path.
-- Decode of the MoE model is bound by host-RAM bandwidth for the experts
-  computed on the CPU, so a slower CPU or slower memory decodes slower. That is
-  a different bottleneck from a fully-resident engine, and it does not
-  transfer as a kernel comparison.
-- Flash-Next is tested with one request at a time by default; higher
-  concurrency is accepted, but the multi-request measurements are on the dense
-  27B.
-- It is a fork of a fork, with a lineage of prior TP2 work recorded in
-  `NOTICE`. Upstream is `Neroued/ninfer`, not this tree.
+- NVIDIA only, specifically `sm_120` with CUDA 13.1. Linux x86_64 is primary;
+  native Windows is a community port, not a release target.
+- Host-RAM requirements are large for the offloaded models: Flash-Next needs
+  64-96 GB of RAM and NemoChonk Nano about 96 GB with AVX2 or AVX-512.
+- Qwen4-35B-A3B needs two 16 GB cards and runs only at `--tp 2`; Inkling 2 Mini
+  also needs two cards. Qwen4's quantized experts reduce precision against the
+  BF16 release.
+- Decode of the offloaded MoEs is bound by host-RAM bandwidth and CPU speed,
+  which is a different bottleneck from a fully resident engine.
+- It is a fork of a fork, with prior TP2 work recorded in `NOTICE`. Upstream is
+  `Neroued/ninfer`, not this tree.
+
+### Seppia
+
+[`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) — single-binary
+C++20/CUDA with no Python or PyTorch runtime, licensed under BUSL-1.1
+(converting to Apache-2.0 after four years; free below $1M revenue/funding,
+with commercial licenses above that and for hosted APIs). Prebuilt Linux and
+Windows releases target RTX 3090 (`sm_86`), RTX 4090 (`sm_89`), and Blackwell
+(`sm_120`/`sm_120a`).
+
+Serves Qwen4-35B-A3B (ModelOpt NVFP4, official FP8, GGUF, safetensors, EXL3)
+and Inkling-2-Mini (NVFP4 + MXFP8), with DFlash2, DSpark, MTP, and suffix
+drafting. The server exposes OpenAI Chat/Responses, Anthropic Messages,
+Prometheus metrics, an admin endpoint, and a built-in chat UI.
+
+Strengths:
+
+- **Zero runtime dependencies and a single binary**, with CUDA graphs and a
+decode mega-graph; the project reports zero register spills across the three
+GPU families.
+- **Expert LRU spill for 12/16 GB cards.** `--vram-budget auto` keeps excess
+MoE experts in pinned host RAM behind an in-graph GPU LRU cache, with bit-exact
+logits.
+- **KV quantization and tiering**, including `seal2`, `int8`, and L1/L2/L3
+host/disk tiers, for long contexts and concurrent sessions.
+- **A narrow, deep model surface**: two model families with native kernels and
+per-model drafters rather than a general GGUF loader.
+
+Limits that matter for comparison:
+
+- BUSL-1.1 is source-available, not OSI open source; hosted API use and
+companies above the revenue threshold need a commercial license.
+- Two model families and specific GPU targets; other GPUs are not claimed.
+- The GPU expert cache and PLE table pin roughly 16 GiB of host RAM (32+ GiB
+system RAM recommended on Linux, 48-64 GiB on Windows).
+- Performance tables are author-reported and measured on named cards and
+configurations.
+
+### FreeToken
+
+[`FlashML-org/FreeToken`](https://github.com/FlashML-org/FreeToken) — Apache-2.0,
+a Python package with acceleration extras, a Windows/Linux desktop app, and
+source builds. Targets NVIDIA RTX 30, 40, and 50 series GPUs; AMD ROCm support
+is a work in progress.
+
+An edge-native MoE serving engine for frontier open-weight models such as
+DeepSeek-V4-Flash, Qwen3.6-35B-A3B, and GLM-5.2, supporting MXFP4, NVFP4, FP8,
+BF16, and GGUF checkpoints. It exposes OpenAI- and Anthropic-compatible APIs
+for coding agents such as Codex, Claude Code, and OpenCode.
+
+Strengths:
+
+- **Bandwidth-adaptive CPU-GPU co-execution** (`q*` policy), full-layer
+double-buffered prefill streaming, a global LRU expert cache, CUDA-graph-
+compatible execution, and its own FTW weight format.
+- **Semantic anchor checkpoints** for recurrent state and KV caches, so agent
+context edits (tool calls, thinking blocks) avoid recomputing unchanged
+context.
+- **Elastic VRAM management**: expert-cache and KV memory are reallocated at
+runtime without restarting the engine or reloading weights.
+- **A published paper and desktop app**, lowering the setup burden for consumer
+machines.
+
+Limits that matter for comparison:
+
+- MoE-focused; dense models are not the design center.
+- Model and quant support is a curated list rather than an arbitrary loader,
+and AMD ROCm is not yet production-ready.
+- The runtime is Python with CUDA extensions; the desktop app is the supported
+packaging path, with CLI and source builds as alternatives.
+- Benchmarks come from the project and paper and have not been reproduced here.
+
+### qwen38-megakernel
+
+[`cutlerbenjamin1-cmd/qwen38-megakernel`](https://github.com/cutlerbenjamin1-cmd/qwen38-megakernel)
+— AGPL-3.0, a CUDA C++ engine and server built for one model: Qwen3.8-27B on
+one 24 GB NVIDIA Ampere-or-newer GPU (tuned on an RTX 3090; 40-series builds
+run but are untested). Prebuilt Windows and Linux packages; source builds use
+CUDA 13.2, llama.cpp v1.0.0's tokenizer/image libraries, and Python 3.10+.
+
+Strengths:
+
+- **Full 262K context on a 24 GB card.** Low-bit KV presets keep older K/V at
+  5-6 bits while the newest 2,561-3,200 positions stay in a q8_0 ring; the
+  q8_0 preset keeps 120K context with exact output.
+- **Bit-exact output.** Greedy output is identical at 0 drafts or 7, from a
+  cached, edited, or resumed conversation, and between Windows and Linux.
+- **Conversation cache and parking** across follow-ups, edits, and agent
+  sessions; OpenAI, Anthropic, and Responses APIs; CPU-encoded images/video;
+  multi-agent slots (`--agents`).
+- **MTP speculation** up to 7 drafts per step (15 with an opt-in deep-pass
+  build) and prebuilt packages for both OSes.
+
+Limits that matter for comparison:
+
+- One model and one GPU. Requires at least 80 SMs for more than four drafts or
+  multi-agent slots (50 SMs for up to four drafts); 40-series cards are
+  untested.
+- Low-bit KV presets change replies relative to q8_0; deep-pass and L2 tuning
+  are opt-in source builds, not regular releases.
+- CUDA 13.2 and ~22 GiB free RAM for compilation; runtime needs page-locked
+  host memory for parked conversations.
+- AGPL-3.0, and benchmarks are author-reported.
+
+### Penny Royal
+
+[`jpezzulli/pennyroyal`](https://github.com/jpezzulli/pennyroyal) — Apache-2.0
+SGLang-derived source (model checkpoints keep their own licenses), targeting
+one NVIDIA RTX PRO 6000 Blackwell 96 GB (`sm_120`). Docker and native launchers
+are provided; a two-GPU recipe is documented and has community TP2 test
+reports.
+
+Serves Qwen3.8-Flash-Next in NVIDIA's ModelOpt NVFP4 checkpoint layout, using
+the model's native NEXTN prediction head and FR-Spec. Each request can use up
+to 524,288 tokens of context, with HiCache and NIXL persisting history across
+restarts.
+
+Strengths:
+
+- **Long-context, persistent agent serving.** HiCache/NIXL restores KV and
+  Mamba states after a restart; packed FP8 expert scales (lossless) made room
+  for 17.75% more GPU KV cache in 3.2.1.
+- **Qualification gates.** Releases ship reasoning, tool-calling, vision,
+  long-prompt retrieval, cache-recovery, agent-workflow, and container checks.
+- **FR-Spec and native NEXTN** with adaptive draft width, six request slots,
+  and Mamba slots.
+- **Docker, native, and guided-configurator paths**, plus a prebuilt image for
+  the single-GPU RTX PRO 6000 recipe.
+
+Limits that matter for comparison:
+
+- One model and one checkpoint format: distributed Qwen3.8-Flash-Next ModelOpt
+  NVFP4 files; user-repacked checkpoints are unsupported.
+- One RTX PRO 6000 is the primary qualified target; the two-GPU launch
+  configuration was CPU-checked, with community tests on real pairs.
+- SGLang-derived build and configuration complexity; model weights keep their
+  own license.
+- Benchmarks and qualification results are project-reported.
+
+### Hyperburst
+
+[`aiueo52/sglang-rtxpro6000`](https://github.com/aiueo52/sglang-rtxpro6000)
+(branch `flash-next-fast`) — Apache-2.0 fork built on
+[`jpezzulli/sglang-rtxpro6000`](https://github.com/jpezzulli/sglang-rtxpro6000),
+targeting one NVIDIA RTX PRO 6000 Blackwell Max-Q (96 GB, 300-325 W). Other
+`sm_120` GPUs are untested.
+
+An editioned SM120 optimization stack for Qwen3.8-Flash-Next NVFP4, with
+`normal` (strict lossless baseline), `super`, `hyper`, `hyperpro`, `hyperloop`,
+and experimental `minigun`/`minigun32` high-concurrency editions. It publishes
+its own MTP H4 head and HyperLoop recurrent-depth adapters, and serves an
+OpenAI-compatible API.
+
+Strengths:
+
+- **Explicit quality/speed editions.** `normal` keeps approximate kernels off
+  and preserves needle tests; `hyper`/`hyperpro` enable the aggressive SM120
+  kernel stack; `hyperloop` adds looped adapters for shorter thinking.
+- **Public artifacts**: MTP H4 head, token maps, HyperLoop adapters, launch
+  configs, benchmarks, and a "what did not work" document.
+- **Deep SM120 work**: CTA-exit PDL fixes, low-M MoE kernels, packed KV,
+  sparse-context prefill, and warm-boot caching.
+- **Tool-call and long-context testing**, including a 350/350 tool-call gate
+  under `HB_STABLE_TOOLCALL=1`.
+
+Limits that matter for comparison:
+
+- One GPU and one model; ~100 GiB host RAM at default and ~25 minutes for the
+  first kernel compile with CUDA 13 and FlashInfer 0.6.17.
+- Many editions, flags, and experimental kernels; approximate editions trade
+  quality for speed and need per-workload validation.
+- Binds to `127.0.0.1` with unauthenticated inference endpoints; do not expose
+  without a proxy.
+- Benchmarks are author-reported on one RTX PRO 6000 Max-Q.
 
 ### Xolotl
 
@@ -935,9 +1295,12 @@ heavily extended fork of Strata whose engine, server, and kernels were merged at
 
 Where Strata runs one model family across every consumer vendor, Xolotl points
 the same tiered-expert design at the largest models and one vendor:
-DeepSeek V4.1-Flash (552B MoE), GLM-5.3-Flash (320B MoE),
-Qwen3.8-Flash-Next, and a Qwen3.8-27B dense port, on one 24 GB card plus system
-RAM and NVMe. It was Strata-DSV4.1 before the rename.
+DeepSeek-V4.1-Flash (1017 and 1214, 552B MoE), Qwen4-35B-A3B,
+ERNIE-5.5-Flash, GLM-5.3-Flash (320B MoE), Qwen3.8-Flash-Next, Qwen3.8-27B,
+Inkling-2-Mini, Muse Glimmer 30B, Ternary Bonsai 2.5 27B, and LFM3-Omni, on
+one 24 GB card plus system RAM and NVMe. Linux is the main target, with
+Windows 11 documented for DeepSeek-V4.1; NVIDIA compute capability 7.5+ is
+supported. It was Strata-DSV4.1 before the rename.
 
 Strengths:
 
@@ -945,16 +1308,21 @@ Strengths:
   pinned host arena the GPU reads by DMA, and the remainder on NVMe, with the
   next layer's experts fetched a layer ahead.
 - **Its own quantization and format work.** GSQ mixed ternary/2-bit/3-bit
-  experts, an SSD-resident Engram lookup table, speculative decoding with exact
-  sampling, and a bit-exact 4-bit KV cache for 512K context.
+  experts, XQ and trellis-coded XQT files, EXL3 models, an SSD-resident Engram
+  lookup table, speculative decoding with exact sampling, and a bit-exact
+  4-bit KV cache for 512K context.
 - **Per-model engines rather than one generic path.** DeepSeek-V4.1, GLM-5.3,
-  and the dense 27B each carry their own quantization and tiering work.
+  ERNIE-5.5-Flash, Inkling-2-Mini, LFM3-Omni, and the dense 27B each carry
+  their own quantization and tiering work.
+- **Runtime extras without requantizing**: LoRA stacks and tensor overrides,
+  looped recurrent-depth adapters, think-less control vectors, and an opt-in
+  DeepSeek fast mode that reads a 2-bit copy of the largest experts.
 - **Agent-loop behavior that ships**: a conversation pool that resumes from the
   longest matching prefix (images included), batch slots, and exact resume
   inside the park window ring.
 - **Horizontal options when one card is not enough**: `--layer-split` across
   cards with a PCIe hand-off, and `--remote-device` for a second card that
-  holds nothing but extra experts.
+  holds extra experts (DeepSeek-V4.1 and ERNIE).
 - **A stated measurement basis.** Every number names the one machine, the task
   set, and the server path it came through, and numbers from other hardware are
   labelled as reported rather than reproduced.
@@ -962,13 +1330,14 @@ Strengths:
 Limits that matter for comparison:
 
 - NVIDIA only, compute capability 7.5 and newer, with a per-architecture build
-  and CUDA 13 for RTX 50.
+  and CUDA 12/13.
 - 24 GB of VRAM is what has been measured. 16 GB is expected to load but is
   untested, and below that it will not run.
 - RAM size sets the expert cache size, and the expert cache size sets decode
   speed. The storage tier matters too: NVMe on ext4 or NTFS, not exFAT and not
   a hard drive.
-- Research code from one developer, measured on one machine.
+- Research code from one developer, measured on one machine; some files and
+  formats are explicitly experimental.
 - Under a layer split the engine serves one request at a time, and batch slots
   and the conversation pool are single-card features.
 
@@ -978,19 +1347,23 @@ Limits that matter for comparison:
 MIT, targeting NVIDIA Blackwell (`sm_120`, and `sm_121` on DGX Spark / RTX
 Spark) on Linux and Windows.
 
-A model-specific engine for a curated set of checkpoints — including
-Qwen3.8-Flash-Next, Qwen4-35B-A3B, DeepSeek-V4.1-Flash, Qwen3.8-27B, Hy4-flash,
-Inkling 2 Mini, GLM-5.3-Flash and Mistral 5 Nano — with the experts that do not
-fit in VRAM living in system RAM and, optionally, on a second GPU used as a peer
-expert tier. It packages each model as one `.basalt` file — weights, tokenizer,
-MTP drafter, expert profile, and vision projector where applicable — and ships
-packs built from NVIDIA's NVFP4 experts, unsloth's UD GGUFs, and ISTA-DASLab's
-GSQ-RCO quants.
+A model-specific engine for a curated set of 11 checkpoints — Qwen3.8-Flash-Next,
+DeepSeek-V4.1-Flash, Qwen3.8-27B, Qwen4-35B-A3B, Qwen3.6-35B-A3B, Hy4-flash,
+Inkling 2 Mini, ERNIE-5.5-Flash, Gemma 4, GLM-5.3-Flash, and Mistral 5 Nano —
+with the experts that do not fit in VRAM living in system RAM and, optionally,
+on more GPUs. It packages each model as one `.basalt` file — weights, tokenizer,
+drafter, expert profile, and vision projector where applicable — and ships packs
+built from NVIDIA's NVFP4 experts, unsloth's UD GGUFs, and ISTA-DASLab's
+GSQ-RCO quants. Linux x64 and Windows x64 cover Blackwell `sm_120`; Linux Arm64
+(DGX Spark / GB10) and Windows on Arm (RTX Spark N1X) cover `sm_121`.
 
 Strengths:
 
-- **A second GPU as an expert tier, not a tensor-parallel rank.** The peer-card
-  layout adds capacity without requiring the model to fit across both cards.
+- **Several multi-GPU modes, not one.** `peer` uses extra cards as expert
+  tiers, `split` divides layers across cards, and the server supports a KV
+  `pool` mode. Older Ada/Ampere cards (`sm_89`/`sm_86`/`sm_80`) can serve as
+  peer cards in builds that opt in with `-DPEER_ADA=ON` or
+  `-DPEER_AMPERE=ON`.
 - **One-file model packs with a documented layout**, so what runs is a single
   artifact rather than a directory of shards plus sidecars.
 - **Quality measured per pack against Q8_0**, so the trade between an NVFP4, a
@@ -1004,12 +1377,15 @@ Strengths:
 Limits that matter for comparison:
 
 - The model surface is the `.basalt` packs, not arbitrary checkpoints;
-  Blackwell only — compute capability 12.0, or 12.1 on DGX Spark / RTX Spark —
-  with CUDA 13. Other cards are out of scope.
+  Blackwell main cards only — compute capability 12.0, or 12.1 on DGX Spark /
+  RTX Spark — with CUDA 13. Older cards are peer-only, not main cards.
+- Windows quality and headline benchmarks are not measured; Windows on Arm
+  requires CUDA 13.4+ and a recent driver, and the prebuilt Linux archives need
+  glibc 2.38 / GCC 13.
 - A fork of Strata: it inherits that engine's structure, while its model file,
   packs, and probe are its own. A fix in one tree does not imply the other.
-- Its own contribution page asks for spare compute to test on, which is a fair
-  signal for how much of the hardware matrix has actually been exercised.
+- Its own contribution page asks for spare compute to test on, and community
+  comparisons show pack-dependent quality against official checkpoints.
 
 ### MegaCapybara
 
@@ -1086,8 +1462,10 @@ Limits that matter for comparison:
 — C++/CUDA, MIT, Blackwell (`sm_120`), a 2.5 MB binary distributed as a
 container image.
 
-Optimizes a deliberately short model list — Qwen3.8-27B is the headline
-checkpoint — and is unusual in how it decides what counts as an improvement.
+Optimizes a deliberately short model list — Qwen3.8-27B NVFP4 is the headline
+checkpoint, with an Unsloth NVFP4 variant and a Swift fine-tune also supported —
+and is unusual in how it decides what counts as an improvement. Serves text,
+images, and video; a 32 GB card fits the full 262K context (131K default).
 
 Strengths:
 
@@ -1100,16 +1478,21 @@ Strengths:
   aside because it cannot be used; requests with tools, `response_format`,
   vision, penalties, logit bias or logprobs take the ordinary path; and a
   request that outruns the drafter's 16,384-position window ends speculation for
-  its group rather than silently changing what is served.
+  its group rather than silently changing what is served. DFlash2 is the
+  default drafter; DSpark is an alternative.
 - **Attested artifacts.** `gh attestation verify` against the image digest, and
   an in-house ModelOpt quantization recipe published with the checkpoint.
 - Four API surfaces (OpenAI, Anthropic Messages, Ollama, LM Studio) behind one
-  endpoint.
+  endpoint, with images and video inputs.
 
 Limits that matter for comparison:
 
-- Blackwell only, container-first, with a fixed checkpoint layout.
+- Blackwell (`sm_120`) only, container-first, with a fixed checkpoint layout and
+  no multi-GPU path.
 - The optimized model list is short by design; breadth is not the goal.
+- A 32 GB card is needed for the full 262K context; at that size concurrent
+  batching is limited, and the default 131K context trades length for drafter
+  headroom.
 - In-house quantization means the artifacts are its own conversions, so a
   same-weights comparison against a GGUF engine needs care.
 - Development is competition-driven: the eval bot optimizes what it scores, and
@@ -1183,12 +1566,15 @@ Limits that matter for comparison:
 ### FastLocalExperts
 
 [`sirfyyn/FastLocalExperts`](https://github.com/sirfyyn/FastLocalExperts) — MIT,
-a llama.cpp fork for one 32 GB GPU with 120 GB of RAM, built and measured for a
-single model (Qwen3.8-Flash-Next as an 88.87 GB FLE-IQ3_M file).
+a llama.cpp fork with two separate lines: a **dense** line for Qwen4-35B-A3B
+on 16-32 GB cards and an **moe** line for very large MoEs on one 32 GB GPU
+plus 120 GB of RAM (Qwen3.8-Flash-Next and DeepSeek-V4.1-Flash 763B).
 
 Splits a large MoE along the expert boundary: attention, shared weights, KV
 cache and a hot-expert cache on the GPU, the remaining routed experts computed
-on the CPU, and the model's own MTP head as the drafter.
+on the CPU, and the model's own MTP or DSpark drafter. FLE Link installs the
+engine, fetches a model, and serves OpenAI- and Anthropic-compatible APIs in
+one command.
 
 Strengths:
 
@@ -1196,18 +1582,24 @@ Strengths:
   bootstrap intervals, a stated drift bound between reference runs, and a
   section on what did not work.
 - **The split is documented as a decision**, including the expert-cache byte
-  budget and why a llama.cpp fork was the cheaper route than a new engine.
+  budget, overlap of GPU cache hits with CPU misses, and why a llama.cpp fork
+  was the cheaper route than a new engine.
 - **Quality is checked against the format it replaces**: KL divergence against
   BF16 within the noise of a larger IQ4_XS file, plus benchmark scores reported
   beside the model card's own.
+- **A dense Qwen4 line** that reaches 16-32 GB cards with its own MTP head and
+  tuning, separate from the MoE line.
 - It reports where it loses: prefill is slower than upstream llama.cpp.
 
 Limits that matter for comparison:
 
-- One model on one machine; the author says explicitly that it is not a general
-  system.
+- Built and measured on one machine (Ryzen 9 9950X3D, 120 GB DDR5, RTX PRO 4500
+  32 GB, Linux); the author says explicitly that it is not a general system.
+- The two lines do not share code and each tracks its own llama.cpp base, so
+  features and fixes do not transfer automatically.
 - Inherits llama.cpp's surface, build and upstream drift.
-- Prefill is the acknowledged weak point, which matters for agent workloads.
+- Prefill is the acknowledged weak point of the MoE line, which matters for
+  agent workloads.
 - The speed series used an internal retrained MTP head; the published head
   differs, and that is disclosed rather than smoothed over.
 
@@ -1256,9 +1648,9 @@ Limits that matter for comparison:
 
 ### ink4060ti
 
-[`lzsnolimit/ink4060ti`](https://github.com/lzsnolimit/ink4060ti) — from-scratch
-C++20/CUDA, Apache-2.0, Windows x64 only. Targets the 16 GB RTX 4060 Ti
-(`sm_89`) and RTX 5060 Ti (`sm_120a`), one card.
+[`leochencipher/ink4060ti`](https://github.com/leochencipher/ink4060ti) —
+from-scratch C++20/CUDA, Apache-2.0, Windows x64 only. Targets the 16 GB RTX
+4060 Ti (`sm_89`) and RTX 5060 Ti (`sm_120a`), one card.
 
 A single-model engine for Inkling 2 Mini (a 26.4B MoE with vision input and a
 DSpark drafter), sized so the model and its KV pool stay in VRAM with no expert
@@ -1276,7 +1668,11 @@ Strengths:
   run on every token, 3.25 bpw for the outer experts, Q6/Q8 for dense weights
   and the drafter, BF16/FP32 for embed and vision — with per-tensor-family
   fidelity figures (KL divergence, top-1 agreement, a long-context recall
-  check) published against the original weights.
+  check) published against the original weights. It fits a ~204K-token
+  full-VRAM context pool with zero expert spill.
+- **Adaptive 1-4 way joint DSpark batching** fuses concurrent requests into one
+  CUDA graph for drafting and verification, sharing the unembedding and folded
+  Markov-head reads across streams.
 - **Supply-chain hardening as a stated feature.** The weight file carries
   tensors, numeric config, and the tokenizer only — no chat template and no
   Jinja2 interpreter; the loader rejects trailing bytes and unmapped gaps; chat
@@ -1297,6 +1693,75 @@ Limits that matter for comparison:
 - Created in November 2026 and fast-moving. Its performance and fidelity
   tables against Strata's quantized profiles are author-reported and
   unreproduced.
+
+### Betelgeuse
+
+[`Betelgeuse-AI/Betelgeuse`](https://github.com/Betelgeuse-AI/Betelgeuse) — MIT,
+C++ based on llama.cpp, with Linux x86-64 CUDA SM86 as the validated target
+(driver 580+) and Windows GGUF packages. Other llama.cpp backends and generic
+GGUF models can run through the generic path, but the Qwen4/Inkling speedups
+are NVIDIA-validated with SM86 as the reference.
+
+Runs Qwen4 GGUF models with host-backed NVFP4 KV cache (BasinKV) at up to 512K
+context on a 12 GB card, and Inkling 2 Mini natively from its original
+mixed-precision safetensors checkpoint without converting or requantizing the
+target weights. A generic GGUF path handles other models.
+
+Strengths:
+
+- **BasinKV host-backed NVFP4 KV** plus hot-KV residency, letting a 12 GB card
+  hold a 512K-token capacity; validated on an RTX 3060 12 GB with 16 GB RAM.
+- **Unified VMM expert addressing** with permanent-plus-dynamic expert banks
+  and elastic NVFP4 history with direct-to-host migration.
+- **Native Inkling 2 Mini** with original routing and all routed experts
+  evaluated, plus optional routing-oracle, MLA, and low-bit DSpark sidecars.
+- **Packaged workflow**: installer, `pull`/`run`/`serve`, interactive launch,
+  OpenAI-compatible server, and dashboard.
+
+Limits that matter for comparison:
+
+- SM86 is the validated architecture and 12 GB the validated minimum; other
+  GPUs and backends use the generic GGUF path.
+- 512K is a validated capacity with host-backed KV; populated generation is
+  validated to 64K on the reference setup, and populated-context speed scales
+  with host bandwidth.
+- Native Inkling execution is Linux-only; Windows packages cover GGUF.
+- Performance and fidelity figures are author-reported.
+
+### llamAmpere
+
+[`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) — MIT, a
+llama.cpp fork tuned for NVIDIA RTX 30-series (Ampere, `sm_86`) cards from 8 GB
+to 24+ GB. Linux tar, Windows zip, Docker image, and source builds; driver
+R550+ with a bundled CUDA 12.4 runtime on Windows.
+
+Targets Qwen4-35B-A3B, Inkling 2 Mini, Qwen3.8-27B Swift, DeepSeek-V4.1-Flash,
+Qwen3.8-Flash-Next, Gemma 4 31B, and Nanbeige 4.3 3B across GGUF, EXL3, and
+EXL3-KFC safetensors checkpoints, with one-flag presets for 8/10/12/16/24 GB
+tiers.
+
+Strengths:
+
+- **Ampere-specific kernels and presets** for MoE, attention, and KV, with
+  automatic DFlash2/MTP drafting and per-card presets (`--preset auto`).
+- **SJ-KVaRN 4-bit KV cache** and Dynamic Tiered KV host-RAM failover, plus a
+  bounded hot-expert RAM tier and direct SSD streaming for giant MoEs.
+- **Multi-GPU options** over direct PCIe P2P, including two-card expert
+  parallelism and per-GPU replicas, with host-staged fallback when P2P is
+  unavailable.
+- **Native `.safetensors` directory loading** (EXL3/EXL3-KFC), runtime
+  `--decensor`, vision via `--mmproj`, and published KLD/top-1 tables.
+
+Limits that matter for comparison:
+
+- The target is RTX 30-series (Ampere); other architectures are not the tuning
+  target.
+- Model-specific presets, companion files, and a published quant lineup are
+  part of the workflow; arbitrary models may not have a tuned preset.
+- Published 24 GB speeds come from tensor-unlocked cards; stock GeForce cards
+  see lower prefill tensor throughput.
+- Giant MoEs need large host RAM and NVMe, and the fork drifts from upstream
+  llama.cpp.
 
 ## Apple-silicon engines
 
@@ -1343,33 +1808,38 @@ Limits that matter for comparison:
 ### MTPLX
 
 [`youssofal/MTPLX`](https://github.com/youssofal/MTPLX) ·
-[mtplx.com](https://www.mtplx.com/) — Python on MLX, Apache-2.0, Apple silicon,
-shipped as a Mac app and as a PyPI package.
+[mtplx.com](https://www.mtplx.com/) — Apache-2.0, custom C++/Metal V3 engine
+with MLX model packs, Apple silicon M1-M5, macOS 14+, shipped as a Mac app and
+as a Homebrew/PyPI CLI.
 
-Uses the model's own multi-token-prediction heads as the only drafter, so no
-second draft model competes for the same memory.
+MTPLX 3.0 removed Python from the decode, draft, and verification loop and
+runs Qwen4-35B-A3B, Qwen3.8-Flash-Next, Inkling 2 Mini, Qwen3.8-27B, Ternary
+Bonsai 2 27B, Qwen3.6/3.5, and Gemma 4 from its own MLX packs.
 
 Strengths:
 
-- **Sampling semantics are preserved.** Drafts are committed through rejection
-  sampling with residual correction at the model's native temperature, rather
-  than a greedy shortcut that changes what the model would have said.
-- **Exactness is tested and reported**: a thousand four-token samples compared
-  by token id between the fast and plain paths, with the result stated against
-  the plain path's own noise.
+- **Lossless by default.** Full-precision KV cache and attention, lossless
+  DFlash2 block drafting on Qwen4 and Inkling, and native MTP through exact
+  rejection sampling with residual correction at the model's native
+  temperature.
+- **DFlash2 across M1-M5** for Qwen4-35B-A3B (36 GB+) and Inkling 2 Mini
+  (32 GB+), plus Qwen4 vision packs in BF16 for M3-M5 and FP16 for M1/M2.
 - **Depth is measured per machine.** The app benchmarks the host and picks the
   decoding depth, and every published row carries a version, a machine and a
   date, with raw logs where they exist.
-- Targets small memory: a 27B on a 16 GB Mac.
+- **Memory tiers from 8-12 GB upward**: Qwen3.5 4B on small Macs, Ternary
+  Bonsai 2 27B at 16 GB+, Qwen4 from 36 GB, and Flash-Next from 96 GB.
+- **S-Mode is an explicit opt-in** that trades precision (INT8 prefill/KV,
+  wider verify blocks) for speed; vision stays full precision.
 
 Limits that matter for comparison:
 
-- Apple silicon only.
-- Requires a model that ships MTP heads; the list is Qwen 3.5/3.6/3.8,
-  Flash-Next, Ternary Bonsai 2 and Gemma 4.
-- Image requests moved to the compiled verifier without the sampled comparison
-  being repeated, which the project discloses.
-- A Python/MLX runtime rather than a compiled engine.
+- Apple silicon only, macOS 14+; performance figures are mostly M5 Max/Ultra.
+- Model support is the published MTPLX pack catalog; a model without MTP or
+  DFlash2 support does not get those drafters.
+- S-Mode is not lossless, and image requests moved to the compiled verifier
+  without the sampled comparison being repeated.
+- Redistribution requires an attribution notice; MLX packs remain model-specific.
 
 ## Cross-platform engines
 
@@ -1410,12 +1880,13 @@ Limits that matter for comparison:
 
 ### Strata
 
-[`Niko1221/Strata`](https://github.com/Niko1221/Strata) — C++, MIT. Runs
-Qwen3.8-Flash-Next (125B MoE) on consumer PCs.
+[`Niko1221/Strata`](https://github.com/Niko1221/Strata) — C++, MIT. Runs a
+curated set of frontier MoEs — Qwen3.8-Flash-Next, Qwen4-35B-A3B, Hy4-Flash,
+Qwen3.6/Ornith, and Inkling 2 Mini — on consumer PCs.
 
-An engine plus a desktop app for one large MoE model on hardware that was never
-meant to hold it: the hottest experts stay in VRAM, every expert lives in RAM,
-and a large lookup table is read from the SSD. It ships as per-backend
+An engine plus a desktop app for large MoE models on hardware that was never
+meant to hold them: the hottest experts stay in VRAM, every expert lives in
+RAM, and large lookup tables are read from the SSD. It ships as per-backend
 installers for Windows, Linux, and macOS alongside a `strata` CLI. Its kernels
 build on ggml/llama.cpp's block layouts, codebooks, and MMQ scheduler.
 Xolotl, under NVIDIA-focused engines above, is its fork.
@@ -1444,12 +1915,163 @@ Limits that matter for comparison:
 
 - Serves one request at a time by default. `--parallel N` exists, but on a small
   card each answer gets slower.
-- The model surface is curated: Qwen3.8-Flash-Next in several sizes,
-  Qwen3.6-35B-A3B, and DeepSeek V4.1-Flash from the terminal only.
+- The model surface is curated: Qwen3.8-Flash-Next, Qwen4-35B-A3B,
+  Hy4-Flash, Qwen3.6/Ornith, and Inkling 2 Mini; arbitrary checkpoints are not
+  the use case.
 - It is an application rather than a library; the documented integration
   surface is HTTP.
 - Large downloads and a first start that pages tens of GB into RAM, which can
   make the machine unresponsive for minutes.
+- Community reports describe quality/artifact issues on some lower-bit packs
+  and pack-dependent quality; macOS support is an unofficial MLX path
+  (`strata-mlx`), not the core engine.
+
+### Project Maya
+
+[`mw00/project-maya`](https://github.com/mw00/project-maya) — MIT for the
+project, with the Qwen4 and Mistral 5 Nano engines under the Project Maya
+Attribution License 1.0 (programs using those engines must display the
+applicable attribution notice). Python/C++/ggml-based, with per-model engines,
+Linux and Windows (and experimental Apple Silicon/Intel Arc paths).
+
+Runs GLM-5.3 (744B), GLM-5.3-Flash (321B), DeepSeek-V4.1-Flash-1214/1017
+(748B), MiniMax-M3.1-Flash (428B), Hy4-Flash (220B), Ling-3.2-air (128B),
+Mistral 5 Nano (95B), Inkling 2 Small (594B), Qwen4-35B-A3B, and Inkling 2 Mini,
+plus Qwen3.8-Flash-Next GGUF options. Expert tiers span VRAM, pinned RAM,
+and NVMe, with a setup script that measures the machine and tunes itself.
+
+Strengths:
+
+- **700B-class MoEs on consumer memory pools.** Supports NVIDIA compute
+  capability 7.0+ (V100/RTX 20 and newer) with up to 16 GPUs, AMD RX 7900
+  XT/XTX, R9700/RX 9070, Strix/Gorgon Halo, and preview Intel Arc; several
+  models run up to eight requests at once.
+- **Per-model engines and quantization work**, with FITQ/EXL3/GGUF/Maya tiers,
+  calibration, measured quality figures, and a built-in chat, monitor, and
+  model manager.
+- **OpenAI- and Anthropic-compatible APIs** with tool calls, vision where the
+  model supports it, thinking levels, and agent-oriented setups.
+- **Packaged setup**: `./setup.sh` or `START-MAYA.bat`, one-command model
+  download/build/start, and a diagnostic `--report` command.
+
+Limits that matter for comparison:
+
+- At start the engine pins most free RAM (all but roughly 6 GB) for its expert
+  tier, so the machine can be slow or unresponsive for a few minutes.
+- Huge downloads and disk footprints (tens to hundreds of GB per model); setup
+  and first build take 20-40 minutes.
+- Platform breadth is uneven: Pascal, some AMD cards, Intel Arc, and Apple
+  Silicon are experimental or preview, and Windows supports a subset of models.
+- Per-model engines and mixed licenses complicate redistribution; the model
+  list is curated rather than arbitrary GGUF.
+
+### PolyStrata
+
+[`simplexai-labs/PolyStrata`](https://github.com/simplexai-labs/PolyStrata) —
+MIT (some parts and models carry their own licenses), built on Strata. Windows,
+Linux, and macOS; NVIDIA RTX 20+ and AMD RX 6800/6900, RX 7700/7800/7900,
+RX 9060/9070, R9700, Strix Halo, and Apple Silicon (beta) depending on model.
+
+Runs 16 models across two engines: Qwen3.8-Flash-Next and Hy4-Flash on Strata's
+engines, and Qwen4-35B-A3B plus 13 others (GLM-5.3-Flash, DeepSeek-V4-Flash,
+LFM2.5, Flint, Qwen3.6, Groot, Inkling 2 Mini, Clover, Ornith, Gemma 4, Tiel
+Coder, MiniCPM-V, Kolibri 1) on PolyStrata's own engine. Targets 8 GB laptop
+cards through 32 GB desktop cards, sharing work across VRAM, RAM, and file
+cache, and can switch between installed models while the server runs.
+
+Strengths:
+
+- **A broad model roster on 8 GB cards**, with one-click installers that pick a
+  fitting quant, AI-guided setup, and an MCP server for agents.
+- **OpenAI, Anthropic, and Responses API surfaces** plus a built-in chat page;
+  warm start and an optional RAM expert cap reduce memory pressure.
+- **Multi-card support** (two or three cards sharing a model) and a benchmark
+  command, with community result tables.
+- **Recent RAM improvements** stop holding file pages already resident on the
+  GPU and let expert memory move into the file cache.
+
+Limits that matter for comparison:
+
+- PolyStrata's own 13-model engine is experimental: it has run on one 32 GB PC,
+  with nine smaller models also run on an 8 GB laptop and Groot on an 8 GB RTX
+  5060; support varies by model and OS.
+- GLM-5.3-Flash and DeepSeek-V4-Flash are Linux-only on this engine; some Mac
+  paths are beta, and AMD HIP is source-portable with hardware validation
+  pending.
+- The first start can freeze the PC while loading a model (wait several
+  minutes); large downloads and disk footprints are required.
+- It forks Strata's engines, so upstream changes may diverge, and model
+  licenses vary (for example, LFM2.5 has a revenue-capped commercial license).
+
+### RustingStrata
+
+[`RustingStudio/RustingStrata`](https://github.com/RustingStudio/RustingStrata)
+— pure-Rust GGUF engine under the source-available RustingStrata License 1.0
+(free to use, modify, and distribute, including commercial services, provided
+the license and original-author credit are kept; the engine itself cannot be
+resold). Windows and Linux; CUDA, Vulkan, and experimental HIP backends.
+
+Runs a broad GGUF model list — Qwen3, Qwen3-Next, Qwen3.5/3.6,
+Qwen3.8-Flash-Next, Qwen4-35B-A3B, MiniCPM5, Recursive Flint, Gemma 4,
+DeepSeek-V4.1-Flash, GLM-5.3-Flash, Hy4-flash, Inkling 2 Mini, Kolibri 1.1,
+GigaChat 4, NemoChonk Nano, and Ternary Bonsai 2 — with experts that do not fit
+in VRAM computed on the CPU concurrently with GPU work.
+
+Strengths:
+
+- **No ggml or C++ build step**; CUDA kernels compile through NVRTC, Vulkan
+  supports Intel Arc and older GPUs, and HIP is available experimentally.
+- **CPU-GPU expert overlap**, batched parallel serving (`serve --parallel N`),
+  calibration of the fastest settings per machine, and an RPC mode that runs
+  early layers on a GPU in another machine.
+- **A built-in chat page, OpenAI-compatible server, model downloads, and
+  installers** for Windows, Linux, and AUR.
+- **Hardware coverage** from Pascal/Volta through Blackwell via CUDA 12.x/13
+  and Vulkan 1.3 (Maxwell and older through Vulkan).
+
+Limits that matter for comparison:
+
+- The RustingStrata License is source-available rather than OSI open source
+  and forbids reselling the engine itself.
+- CUDA 13 dropped Pascal and Volta (use CUDA 12.x), Vulkan requires specific
+  driver features, and HIP is experimental.
+- One model per server, and the project is new and fast-moving; benchmarks and
+  quality checks are author-reported, with MoE decode varying run to run.
+
+### Kyojin
+
+[`Yamz-Labs/kyojin`](https://github.com/Yamz-Labs/kyojin) — MIT, Python built on
+ExLlamaV3 for most paths, with native Hy4 GGUF kernels. Runs on AMD Strix Halo
+(`gfx1151`, 128 GB, Linux, ROCm 7.0+), NVIDIA RTX 3090 (`sm_80`+, 24 GB), and
+Apple M5 Ultra through the separate `kyojin-mac` MLX port.
+
+Publishes per-machine EXL3 packs for GLM-5.3-Flash, Qwen3.8-Flash-Next,
+Qwen3.8-27B, DeepSeek-V4.1-Flash (Mac Studio and Strix Halo SSD tier),
+MiMo-V2.6-Flash, Flint-40B-A2.5B, and Nanbeige4.3-33B, plus native Hy4-flash
+GGUF support with sparse-attention prefill, graph decode, and MTP drafting.
+Long-context paths reach 500K tokens on GLM-5.3-Flash and 983K on DeepSeek
+V4.1 Flash on a Mac Studio.
+
+Strengths:
+
+- **Quantization is the product.** Published packs are sized to each machine's
+  memory, with quality and long-context reports tied to version and hardware.
+- **One project across AMD, NVIDIA, and Apple**, with platform-specific
+  toolchains and OpenAI-compatible servers.
+- **Benchmark transparency** and client smoke gates, plus an opt-in runtime
+  refusal hook/uncensor preset that leaves weights untouched.
+- **Hy4 native kernels** with Strix Halo tuning and configurable speed levers.
+
+Limits that matter for comparison:
+
+- Separate per-platform toolchains and installs; each run uses one device (one
+  Strix Halo, one RTX 3090, or one Mac Studio), not a multi-GPU pool.
+- ExLlamaV3/PyTorch remains on the hot path for most models; Hy4 native kernels
+  are a separate path.
+- Strix Halo requires Linux and ROCm 7; NVIDIA is tested on one 24 GB 3090;
+  the 763B model on one 128 GB machine is experimental and slow.
+- The first GLM launch tunes kernels for about 10 minutes; the model list is
+  the published pack set, and performance figures are author-reported.
 
 ### ds4 (DwarfStar)
 
@@ -1568,7 +2190,9 @@ Limits that matter for comparison:
 ### ExLlamaV3
 
 [`turboderp-org/exllamav3`](https://github.com/turboderp-org/exllamav3) — MIT,
-Python with compiled CUDA extensions, NVIDIA consumer GPUs. The recommended
+Python with compiled CUDA/ROCm extensions. Supports NVIDIA Turing (`sm_75`) and
+newer on CUDA (Linux/Windows) and AMD RDNA (`gfx10`) and newer on ROCm
+(Linux; wave32 kernels, so CDNA/Instinct is unsupported). The recommended
 server is [`theroyallab/tabbyAPI`](https://github.com/theroyallab/tabbyAPI/).
 
 The quantization-and-inference library the EXL3 format comes from, and the
@@ -1583,81 +2207,89 @@ Strengths:
   problem the Flash-Next engines above solve, approached from the quantization
   side.
 - **Continuous dynamic batching, speculative decoding and multimodal support**
-  in the library, with a Transformers plugin for embedding it in other code.
-- Prebuilt wheels per CUDA and Torch version, which is unusual for a project
-  this extension-heavy, plus a documented JIT path.
+  in the library, with a Transformers plugin and broad Hugging Face model
+  support.
+- **Prebuilt wheels per CUDA/ROCm/Torch version**, plus a documented JIT path.
 
 Limits that matter for comparison:
 
-- CUDA only upstream. ROCm appears downstream (Kyojin, above) rather than as a
-  supported target.
-- Torch is a hard dependency with a version matrix to satisfy.
-- Linux and Windows x86_64; no Apple or CPU-only path.
+- AMD support is RDNA only on Linux; CDNA is unsupported, and there is no
+  Apple or CPU-only path.
+- Torch is a hard dependency with a CUDA/ROCm/Torch version matrix to satisfy.
 - The library is not a server, and TabbyAPI has its own release cadence and
   configuration surface.
 
 ### TensorFold
 
 [`ashhart/TensorFold`](https://github.com/ashhart/TensorFold) ·
-[tensorfold.dev](https://tensorfold.dev/) — Apache-2.0, a Zig binary with Metal
-and CUDA backends; Apple silicon and NVIDIA, including a GB10 on aarch64.
+[tensorfold.dev](https://tensorfold.dev/) — Apache-2.0, a Zig binary with
+Metal, CUDA, and HIP backends; Apple Silicon, NVIDIA (including GB10), and AMD
+ROCm/HIP (R9700 checked), across macOS, Linux, and Windows.
 
-Reads checkpoints, tokenizes requests and runs kernels directly, with no Python
-or MLX at runtime.
+Reads checkpoints, tokenizes requests, and runs kernels directly, with no
+Python or MLX at runtime. Serves MLX, Hugging Face, EXL3, NVFP4, and other
+checkpoint formats from qualified recipes, with paired Metal/CUDA ranks and a
+router for several models behind one address.
 
 Strengths:
 
-- **One engine binary across two vendor backends**, which is a rare shape here:
-  most cross-vendor projects on this page are Python frameworks, and most
-  compiled engines pick one vendor.
-- **Capacity is reported rather than assumed.** `--parallel auto` asks for up to
-  eight streams and refuses an explicit count it cannot fit; startup prints the
-  accepted number, and `/health` separates active from waiting requests.
-- **Contributor process as part of the product**: an agent traffic-control
-  protocol to prevent duplicate work, a contributor skill for coding agents, and
-  per-platform runbooks including a native Windows build guide.
-- A desktop workspace app on Apple silicon that drives the same binary.
+- **One Zig binary across three vendor backends**, a rare shape among the
+  cross-vendor engines here, with native HIP rather than a Python fallback.
+- **Capacity is reported rather than assumed.** `tensorfold info` prints a
+  memory floor, `models` lists fitting checkpoints with quality/speed, and
+  `--parallel auto` refuses counts it cannot fit.
+- **Coding-agent setup built in**: `tensorfold setup` wires Claude Code, Codex,
+  Cursor, OpenCode, and Continue, with an MCP server and control vectors.
+- **Contributor process and qualification**: agent traffic control, per-platform
+  runbooks, a Windows guide, and receipts for many model/hardware pairs.
 
 Limits that matter for comparison:
 
-- A small model surface relative to llama.cpp, served from pinned revisions.
-- The CUDA path needs glibc 2.28+ and a driver-provided `libcuda.so.1`; Windows
-  needs its own build guide rather than the release archive.
-- "Living Weights" is experimental and should not be read as a stable feature.
-- An early-stage tree that moves quickly.
+- The model/backend matrix is uneven. GLM-5.3-Flash is not qualified on a
+  single Mac (two M5 Ultras on Metal; 2-3 GB10s on CUDA); DeepSeek checkpoints
+  are not served by release CUDA binaries and remain experimental opt-in on
+  Metal.
+- Hardware-specific recipes and pinned revisions are the supported path;
+  arbitrary checkpoints are not.
+- Windows uses a build guide rather than the main release archive, and Linux
+  CUDA archives need glibc 2.28+ / driver R580+.
+- "Living Weights" is experimental, and the tree moves quickly.
 
 ### kvmem
 
-[`kvmem/kvmem`](https://github.com/kvmem/kvmem) — no license file in the
-repository. A KV-memory layer over llama.cpp and NInfer rather than an engine of
-its own.
+[`kvmem/kvmem`](https://github.com/kvmem/kvmem) — Apache-2.0, a KV-memory
+layer over PolyStrata, NInfer, Radiance, and llama.cpp rather than an engine of
+its own. Windows packages for NVIDIA CUDA and AMD HIP, plus Linux source and
+Docker builds; console, chat, and OpenAI/Responses-compatible APIs.
 
-Keeps native KV history in host RAM with optional SSD tiering, and brings back
-only the history a query selects, inside a bounded GPU working set.
+Keeps full native KV history in host RAM (with optional SSD tiering) while
+bounding the active GPU working set, and recalls only the history a query
+selects.
 
 Strengths:
 
-- **Eviction is a policy over spans, not a truncation.** Selected history is
-  restored at its original logical positions, which is the same requirement
-  hipEngine's `KVLiveSpans` ABI encodes; kvmem is external evidence that the
-  spans need not be dense.
+- **Bounded VRAM with exact history.** Selected KV blocks return to their
+  original logical positions, leaving VRAM for MoE experts; the paper and
+  benchmarks cover 256K-context Qwen4 and Qwen3.8-27B runs on 6-16 GB cards.
 - **Multi-turn and tool state are the contract.** Exact-prefix and checkpoint
-  rules are honored per backend, so a tool continuation, edit or cancellation
+  rules are honored per backend, so a tool continuation, edit, or cancellation
   restores state the way that backend would have.
-- **Backend-agnostic by construction**: one memory, retrieval and storage
-  contract with separate llama.cpp and NInfer integrations, pinned in a backend
-  manifest with patches and provenance.
-- Packaged Windows binaries from `sm70` through `sm120a`, with an embedded Web
-  UI.
+- **Four backends behind one contract**: PolyStrata (Qwen4, Inkling 2 Mini,
+  Qwen3.6, Gemma 4), NInfer (Qwen3.5-3.8 dense, Bonsai 2), Radiance (Qwen3.5/3.8
+  dense on RDNA4), and llama.cpp (dense/full-attention GGUF).
+- **One-click presets, Auto-Vision, agent tool-turn KV refresh**, split
+  prefill/KVMem telemetry, and multi-GPU NInfer DFlash2 splitting.
 
 Limits that matter for comparison:
 
-- Not a serving engine; you still run llama.cpp or NInfer underneath it.
-- Published binaries are Windows NInfer only. The Linux, ROCm and llama.cpp
-  paths are source builds.
-- Without a license file, the terms for reuse are unclear.
-- Rebuilding from `master` changes the recall algorithm relative to the released
-  binaries, so a source build is not the released behavior.
+- Not a serving engine; you still run one of the four backends underneath it.
+- Backends are pinned to specific versions/patched submodules, and model support
+  differs by backend.
+- Published packages are primarily Windows; Linux/ROCm paths are source builds,
+  and AMD HIP packages are compilation-checked while Qwen4 256K is runtime-
+  qualified on NVIDIA. Pascal/GTX 16 support is experimental.
+- Actual maximum context depends on available VRAM and host RAM, and model
+  weights are supplied separately.
 
 ## Multi-GPU and mixed generations
 
@@ -1671,27 +2303,36 @@ of the same architecture but different models (a 5090 and a 5060 Ti) are not
 that case, and several tensor-parallel engines accept the pair.
 
 The AMD entries have their own multi-card paths: Strata's HIP build shares a
-model among AMD cards, and Lucebox's headline configuration is an R9700 plus a
-Strix Halo iGPU.
+model among AMD cards, Lucebox's headline configuration is an R9700 plus a
+Strix Halo iGPU, StrixFold spans two Strix Halo boxes over USB4 or RDMA, and
+Gufo can pair two Strix Halo machines over USB4 for two documented models.
 
 | Engine | How it spreads a model | Mixed NVIDIA generations |
 | --- | --- | --- |
 | llama.cpp | Layer split by default (`--split-mode layer`), with `-ts` proportions per card; `tensor` is experimental | Yes, if the build carries kernels for both architectures. A native build compiles for the cards present at build time; otherwise set `CMAKE_CUDA_ARCHITECTURES`. |
-| QEngine | Tensor parallelism for the 27B; Flash-Next distributes experts across cards | RTX 3090 (`sm_86`) is the target; mixed cards are discussed upstream, but other GPU models are untested. |
+| QEngine | Tensor parallelism, expert distribution, and mixed replicas (two-card engine plus one-card engine) on RTX 30/40/50 cards | RTX 3090 is the tuning target; mixed-generation combinations are not documented as qualified. |
 | Strata | Layer split with Main and Helper roles; the faster card runs the last stage | Yes. Its installer recommends an RTX 5080 + RTX 3090 pair, and orders cards by measured speed rather than by model. |
 | Xolotl | The same layer split, with a per-GPU expert cache, an optional head device and `--remote-device` | Yes, with the same recommendation: newest generation as Main, older card as Helper. |
 | ds4 | Complete layers per device with a per-device VRAM budget (`--gpu-vram auto` or explicit GiB per device); Flash tensor parallelism pairs cards | Not stated. Per-device budgets and a native multi-architecture build would allow it; the tested configuration is eight L40S. |
 | Lucebox | Layer split within a backend; a CUDA and a HIP process can split one model through host IPC | Not documented for two NVIDIA cards. Cross-vendor CUDA + HIP is the documented heterogeneous mode. |
-| Basalt | One main card plus an optional second card as a peer expert tier (`"gpu": "0,1"`) | No. Both cards must be `sm_120`, and Windows runs one card only. |
+| Basalt | `peer` (extra cards as expert tiers), `split` (layers across cards), and server `pool` mode | Yes for peer cards: the main card must be Blackwell (`sm_120`/`sm_121`), while opt-in builds allow `sm_89`/`sm_86`/`sm_80` peer cards. Split/pool require Blackwell. |
+| NInfer | TP2 (optional EP2) across two DGX Sparks; GLM adds attention DP2 | Same architecture only (`sm_121a` Sparks). |
+| NInfer-all | Split/expert parallelism across up to eight GPUs in one CUDA backend | Dual CUDA 12/13 packages cover Pascal through Blackwell, but all selected devices must fit one backend; mixed-generation qualification is limited. |
+| Project Maya | Per-model engines spread one model across up to 16 GPUs with layer/expert splitting | Yes; community runs include mixed NVIDIA generations, and separate AMD/Intel paths exist. |
+| PolyStrata | Two or three cards can share a model on the PolyStrata engine | Model/backend-dependent; mixed-generation support is not broadly qualified. |
+| llamAmpere | Direct PCIe P2P, two-card expert parallelism, and per-GPU replicas on RTX 30-series | Same Ampere generation; host-staged fallback when P2P is unavailable. |
+| Penny Royal | TP2 for Flash-Next via a two-GPU recipe and community-tested image | Same RTX PRO 6000 Blackwell class; primary qualification is one GPU. |
 | CapyFlash | Tensor parallel across two cards, experts split between them | Same architecture only (`sm_120`). |
 | vLLM | Tensor, pipeline, expert, data and context parallelism | No documented support; the parallelism docs assume a node of identical GPUs. |
 | SGLang | Tensor, expert and data parallelism, including across hosts | No. Mixed-architecture nodes are untested, and a reported L40S + 4090 attempt failed inside a Triton kernel on shared-memory limits. |
 | ExLlamaV3 | Tensor and expert parallelism | Not documented. |
 
-The remaining engines drive one device at a time: NInfer (its TP2 forks add a
-two-card path), Infernix, MegaCapybara, SparkInfer, tqLLM, fngine,
-FastLocalExperts, lean-qwenflash, ink4060ti, Decapybara, Kyojin, Citron,
-libosmos, and the two Apple-silicon engines.
+RustingStrata has an RPC mode that runs early layers on a GPU in another
+machine, but one GPU per host. The remaining engines drive one device at a time:
+Infernix, MegaCapybara, SparkInfer, tqLLM, fngine, FastLocalExperts,
+lean-qwenflash, ink4060ti, Decapybara, Kyojin, Citron, libosmos, Seppia,
+FreeToken, qwen38-megakernel, Hyperburst, Betelgeuse, and the two Apple-silicon
+engines.
 
 Two constraints apply across the table. The build must contain kernels for every
 architecture in the machine — a fat binary covering both, not just the card that
