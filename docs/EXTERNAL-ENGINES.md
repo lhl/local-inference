@@ -42,8 +42,10 @@ lives in
 | Gufo | [gufo-org/gufo](https://github.com/gufo-org/gufo) · [gufo.blog](https://gufo.blog/) | Strix Halo (`gfx1151`), Linux tested, Windows development ZIP; two machines over USB4 | GGUF, Loom packages | Podman image, Nix flake, packages, or CMake source build | MIT | Per-model kernel specialization, one-model-per-task breadth, extensions, and quality reports to match. |
 | halogen | [peonist-ai/halogen-flash-server](https://github.com/peonist-ai/halogen-flash-server) · [docs](https://peonist-ai.github.io/halogen-flash-server/) | Strix Halo only (`gfx1151`) | Own `.hgn` checkpoints (Qwen3.8-Flash-Next, Qwen3.8-27B, Qwen4-35B-A3B), or a llama.cpp GGUF of the same model | Container image only | Proprietary EULA | Qwen-family kernels tuned down to the last kernel, with agent-session serving and exact speculation. |
 | libosmos | [mrsirg97-rgb/libosmos](https://github.com/mrsirg97-rgb/libosmos) | Strix Halo 128 GB (`gfx1151`), Linux, ROCm 7.15+, NVMe | GGUF packs, curated per model family | Source build; SHA-256-pinned pack installer | MIT | Deterministic unified-memory serving for large models, with NVMe expert streaming, 1M context, and multi-agent concurrency. |
-| fastasfuck | [Cheblan/fastasfuck](https://github.com/Cheblan/fastasfuck) | Strix Halo 128 GB (`gfx1151`), Arch-compatible Linux | Own `.faf` packs, plus legacy `.strixw` | Source build or container image | AGPL-3.0 | Multi-agent Strix Halo serving with statically planned unified memory and native 1M context. |
+| PaoAI | [HF model page](https://huggingface.co/PaoAI/Qwen4-35B-A3B-PaoAI-STRIX-GGUF) · image `ghcr.io/guevae2/paoai-engine` | Strix Halo (`gfx1151`) | Own STRIX quant tiers plus PLE shards | Container image | Engine source private; weights Apache-2.0 | Qwen4-35B-A3B 1M-context serving with per-tier quant selection and MTP. |
+| faf (fastasfuck) | [Cheblan/faf](https://github.com/Cheblan/faf) (formerly `Cheblan/fastasfuck`) | Strix Halo 128 GB (`gfx1151`), Arch-compatible Linux | Own `.faf` packs, plus legacy `.strixw` | Source build or container image | AGPL-3.0 | Multi-agent Strix Halo serving with statically planned unified memory and native 1M context. |
 | Crucible | [jaedync/crucible-strix-halo](https://github.com/jaedync/crucible-strix-halo) | Strix Halo (`gfx1151`), 96 or 128 GB, Linux | EXL3 and MXFP4/Q8_G64 packs | Install script, source build | Apache-2.0 | Six model families on one Strix Halo with exact speculation and a tiered KV cache. |
+| MBufo | [dardeaw/MBufo](https://github.com/dardeaw/MBufo) | Strix Halo (`gfx1151`) GPU and NPU | GGUF; K-quants, IQ4, MXFP4, ROCmFP4 | Source build | MIT | Fair high-concurrency serving with a mixed prefill/decode batch and a multi-model router. |
 | hipfire | [warpfront/hipfire](https://github.com/warpfront/hipfire) · [hipfire.dev](https://hipfire.dev/) | AMD RDNA1–4, Vega/CDNA; tuned for `gfx1100`/`gfx1151`/`gfx1201` | Own MQ/MFP4 formats | Source build, container image, prebuilt kernels | Apache-2.0 | A torch-free engine with its own transport layer (Redline), a 94-entry registry, and image generation. |
 | radiance | [StillDeadcode/radiance](https://codeberg.org/StillDeadcode/radiance) | AMD RDNA2/3/3.5/4, Vega 20, CDNA1; x86 CPU fallback | `.rad` containers and unquantised HF checkpoints | Source build, Docker Compose | Apache-2.0 | Text, image, video, speech, and music behind one server, with a real plugin boundary. |
 | Brilliance | [Dad_Vibes/Brilliance](https://codeberg.org/Dad_Vibes/Brilliance) | Two RDNA4 R9700 cards, Windows 11 | `.rad` containers | PowerShell setup and build scripts | Apache-2.0 | radiance on native Windows, without WSL or Docker. |
@@ -54,6 +56,7 @@ lives in
 | Citron | [kazuho/citron](https://github.com/kazuho/citron) | Radeon RX 7900 XTX (`gfx1100`); other RDNA3 cards with enough memory; macOS port branch | GGUF: GSQ-RCO IQ3_XXS plus Q8_0 n-gram shard, or Unsloth UD quants | Source build (Ruby + Vulkan toolchain) | MIT | A single-card RDNA3 Qwen4 engine with a 256K default window and native DFlash2. |
 | WHIRL | [tsaipifong/whirl-llm](https://github.com/tsaipifong/whirl-llm) | Radeon 8060S (`gfx1151`) or R9700 (`gfx1201`), Windows 11 | Its own MXFP4 GGUFs | Zip download, run | Apache-2.0 | Zero-install Windows HIP, with three explicit numerics modes. |
 | Lucebox | [Luce-Org/lucebox](https://github.com/Luce-Org/lucebox) · [lucebox.com](https://www.lucebox.com/) | AMD RDNA (`gfx1201`/`gfx1151`) and NVIDIA; separate CUDA and HIP builds | Its own checkpoints and quants | Source build | Apache-2.0 | Heterogeneous execution across a discrete card, an iGPU, and SSD. |
+| Loom (HRX) | [ROCm/hrx-system](https://github.com/ROCm/hrx-system) · [docs](https://rocm.github.io/hrx-system/loom/) | AMD GPUs (`gfx1151` qualified); CPU, Vulkan and XDNA paths | `.loom` model packages over GGUF checkpoints | PyPI `hrx-loom`, source build | Apache-2.0 | A compiler and runtime for native model programs, with shared serving and per-model packages. |
 | StrixFold | [Shoestring-dev/StrixFold](https://github.com/Shoestring-dev/StrixFold) | Two Strix Halo boxes (`gfx1151`), 128 GB each, USB4 or RDMA link | EXL3 DeepSeek-V4.1-Flash pack plus Engram shards | Source build | Apache-2.0 | Two-box tensor parallel over consumer USB4 or RDMA, with Strix Halo kernels for one large MoE. |
 | QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | NVIDIA RTX 30/40/50, Linux and Windows; one to four cards | INT4/INT8/NF4/KF checkpoints, GGUF, safetensors | Source build, container image, Windows installer | MIT (PolyForm Noncommercial through 1.3.5.7) | Seven model-specific engines behind one server, with multi-GPU serving, Windows support, and quality reports. |
 | NInfer | [Neroued/ninfer](https://github.com/Neroued/ninfer) | RTX 5090 (`sm_120a`) or one/two DGX Sparks (`sm_121a`) | Own v3 `.ninfer` artifacts | Source build; official HF artifacts | Apache-2.0 | Single-GPU and two-Spark serving for selected Qwen/GLM/Inkling models, with residency and long-context reuse. |
@@ -179,7 +182,9 @@ speech synthesis, embeddings, reranking, image generation, and video are all
 first-class under one `gufo serve` with an OpenAI-compatible API. Linux is the
 built-and-tested target; a native Windows build exists. A model can also span
 two Strix Halo machines joined by USB4 (documented for DeepSeek-V4.1 Flash and
-Qwen3.8-Flash-Next).
+Qwen3.8-Flash-Next). Community extensions add other families, including
+Mistral 5 Nano on `gfx1151` from original safetensors or GGUF; see
+[NEMOCHONK-STRIX-HALO.md](NEMOCHONK-STRIX-HALO.md).
 
 Strengths:
 
@@ -316,13 +321,42 @@ Limits that matter for comparison:
 - Engine is MIT; model packs keep their own licenses (for example, the Mistral
   5 ecosystem license on NemoChonk).
 
-### fastasfuck
+For current Strix Halo NemoChonk rates and recipes, see
+[NEMOCHONK-STRIX-HALO.md](NEMOCHONK-STRIX-HALO.md).
 
-[`Cheblan/fastasfuck`](https://github.com/Cheblan/fastasfuck) — AGPL-3.0,
-source-built or container image for Arch-compatible Linux on AMD Strix Halo
-(`gfx1151`, 128 GB). The project targets heavy concurrent coding workloads
-(OpenCode 2, Codex CLI, Cursor) and plans unified-memory allocations
-statically at startup.
+### PaoAI
+
+[`PaoAI/Qwen4-35B-A3B-PaoAI-STRIX-GGUF`](https://huggingface.co/PaoAI/Qwen4-35B-A3B-PaoAI-STRIX-GGUF)
+— the engine image is `ghcr.io/guevae2/paoai-engine:2.1.0`; the engine source
+is private, and the weights are Apache-2.0. Strix Halo (`gfx1151`).
+
+A closed engine paired with a public four-tier Qwen4-35B-A3B quant family
+(`STRIX-Q4/Q5/Q6/Q8-1.0`) plus shared PLE shards for 32/64/128 GB machines and
+an optional vision projector.
+
+Strengths:
+
+- **One model, four memory tiers**, each with a published 4×4096 KLD against
+  BF16 and a same-top-1 rate, so the quality/size trade is explicit.
+- **Full 1M context on the 35B**, with MTP and a 65K draft list, and a needle
+  result at every context tier.
+- **A 32 GB path** (`STRIX-Q4-1.0` + `PLE-IQ4_NL`) and a 128 GB path, on the
+  same engine.
+
+Limits that matter for comparison:
+
+- The engine is closed source; only its behavior and its packs can be
+  inspected.
+- One GPU architecture and one model family.
+- Its speed and KLD rows are author-reported.
+
+### faf (fastasfuck)
+
+[`Cheblan/faf`](https://github.com/Cheblan/faf) (formerly
+`Cheblan/fastasfuck`) — AGPL-3.0, source-built or container image for
+Arch-compatible Linux on AMD Strix Halo (`gfx1151`, 128 GB). The project
+targets heavy concurrent coding workloads (OpenCode 2, Codex CLI, Cursor) and
+plans unified-memory allocations statically at startup.
 
 Strengths:
 
@@ -350,6 +384,9 @@ Limits that matter for comparison:
 - LoRA support currently accepts `lm_head`-only adapters, not attention/MLP/MoE
   adapters.
 - Benchmarks and losslessness claims are author-reported; engine is AGPL-3.0.
+
+For current Strix Halo NemoChonk rates and recipes, see
+[NEMOCHONK-STRIX-HALO.md](NEMOCHONK-STRIX-HALO.md).
 
 ### Crucible
 
@@ -381,6 +418,38 @@ Limits that matter for comparison:
 - The source includes experimental Qwen4-27B code, and the local server listens
   on `127.0.0.1` without TLS or a key unless configured.
 - Benchmarks are author-reported, and model weights keep their own licenses.
+
+For current Strix Halo NemoChonk rates and recipes, see
+[NEMOCHONK-STRIX-HALO.md](NEMOCHONK-STRIX-HALO.md).
+
+### MBufo
+
+[`dardeaw/MBufo`](https://github.com/dardeaw/MBufo) — MIT, C++, Strix Halo
+(`gfx1151`) GPU and NPU. A Gufo derivative, heavily rewritten.
+
+A high-concurrency server with a built-in multi-model router (22 GPU and 9 NPU
+models), GGUF loading across K-quants, IQ4, MXFP4 and ROCmFP4, and blocked
+INT8/4-bit KV layouts.
+
+Strengths:
+
+- **One mixed prefill/decode batch.** A prefill chunk and the due decode rows
+  advance in one pass over the weights, which cuts the token gap under load and
+  keeps short requests from waiting behind a long prefill.
+- **A fairness scheduler** with shortest-remaining-time prefill, decode-priority
+  preemption and near-done gating, all measured against starvation.
+- **KV compression as a first-class choice**: F16, blocked Q8, K8V4 and K4V4
+  with published bytes per position and session sizes.
+- **Speculation across families**: MTP, DFlash and DSpark, with per-family
+  acceptance reporting.
+
+Limits that matter for comparison:
+
+- Strix Halo only, and the model surface is its own curated list plus the
+  router's supported families.
+- A large, fast-moving surface; its published comparisons mix releases.
+- The engine is a derivative of Gufo, so kernel lineage is shared but the
+  serving layer is not.
 
 ### hipfire
 
@@ -762,6 +831,44 @@ Limits that matter for comparison:
 - Its most interesting configuration needs both device classes present.
 - A company-led project: the repository is open, and the site carries the
   benchmark write-ups and the community channels.
+
+### Loom (HRX)
+
+[`ROCm/hrx-system`](https://github.com/ROCm/hrx-system) —
+[docs](https://rocm.github.io/hrx-system/loom/), Apache-2.0. Loom is a language
+and compiler for native programs on CPUs, GPUs and NPUs; `loom-serve` is the
+inference server built on it. `hrx-loom` ships on PyPI.
+
+A model package (`.loom` programs plus a `model.json` card) supplies its own
+implementation; Loom supplies execution, batching, residency, scheduling and
+HTTP. Packages can load unmodified GGUF checkpoints and can be changed while
+the server is running.
+
+Strengths:
+
+- **A real model/engine boundary.** The model owns its kernels and program;
+  the server owns serving. Adding a model means supplying a package, not
+  editing a dispatcher.
+- **JIT specialization at microsecond scale.** The compiler can specialize on
+  shapes and target capabilities ahead of time or inside the process, which is
+  how a package can carry per-model kernels without a build step per device.
+- **A shared serving layer**: multiple models in one process, 1M-context
+  packages, MTP and DFlash2 drafting, and up to 64 pending requests.
+- **AMD-native without ROCm.** Native AMD access goes through `libamdf` and the
+  OS drivers; the same runtime also has CPU and Vulkan paths.
+
+The Qwen4-35B-A3B ecosystem uses Loom packages directly: Ciru MASTERCLASS v6.0
+is a 0-ULP-lossless Qwen4 package for Loom with MTP-3 and DFlash2 drafters,
+and the Loom Qwen4 package is the `loom-fun` UD-Q4_K_XL conversion. Their
+speed and exactness claims are author-reported.
+
+Limits that matter for comparison:
+
+- Tech preview: interfaces and target coverage are still moving, and it is not
+  an official ROCm component.
+- The model package is the entry point. An arbitrary GGUF needs a package,
+  not just a file path.
+- Its strongest numbers come from packages tuned for one model and one APU.
 
 ### StrixFold
 
@@ -2330,9 +2437,9 @@ Gufo can pair two Strix Halo machines over USB4 for two documented models.
 RustingStrata has an RPC mode that runs early layers on a GPU in another
 machine, but one GPU per host. The remaining engines drive one device at a time:
 Infernix, MegaCapybara, SparkInfer, tqLLM, fngine, FastLocalExperts,
-lean-qwenflash, ink4060ti, Decapybara, Kyojin, Citron, libosmos, Seppia,
-FreeToken, qwen38-megakernel, Hyperburst, Betelgeuse, and the two Apple-silicon
-engines.
+lean-qwenflash, ink4060ti, Decapybara, Kyojin, Citron, libosmos, Crucible,
+faf (fastasfuck), Almond, Loom (HRX), MBufo, PaoAI, Seppia, FreeToken,
+qwen38-megakernel, Hyperburst, Betelgeuse, and the two Apple-silicon engines.
 
 Two constraints apply across the table. The build must contain kernels for every
 architecture in the machine — a fat binary covering both, not just the card that
