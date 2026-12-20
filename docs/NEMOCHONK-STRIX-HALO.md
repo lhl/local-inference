@@ -51,7 +51,38 @@ general engine landscape, see [External inference engines](EXTERNAL-ENGINES.md).
   fork's NemoChonk path rejects ROCm `gfx1151` quantization and capability
   checks and depends on NVIDIA FlashInfer/CuTe-DSL kernels.
 
+## Packs, filesize, and quality vs the released model
+
+The released checkpoint is **63.33 GB (58.98 GiB)** across four safetensors
+shards: BF16 trunk/dense weights, native MXFP4 routed experts, and checkpoint
+FP8 indexer/KV metadata. Engines that read it directly show that shared size;
+engines with their own packs show their pack sizes. Sizes below are on-disk
+model files, not peak runtime memory (KV cache and runtime buffers are in the
+rate tables).
+
+| Engine | Pack / quantization | Filesize | KLD / Top-1 vs released model (author-reported) |
+| --- | --- | --- | --- |
+| Crucible | Default `4.41 bpw`: native MXFP4 experts + load-time Q4/Q5/Q6 body, Q8_G64/Q6 head. `CRUCIBLE_EXACT=1` keeps raw scales and original MXFP8/BF16 projections | 52.69 GB (49.07 GiB) text+MTP; 3.34 GB vision (loaded by default; `--no-vision` skips it); exact mode 59.94 GB (55.83 GiB) text+MTP | 0.01101 nats over 162 rows (96.9% top-1, 157/162); 0.01315 nats over 288 held-out OOD rows (95.8% top-1, 276/288); measured vs `CRUCIBLE_EXACT=1` (original precision path) |
+| faf (fastasfuck) | `speedy-ht4`: native MXFP4 experts + HT4 4.0 bpw body + Q8_G64 latent/head/MTP/embed. `near_native`: native MXFP4 experts + Q8_G64 body | `speedy-ht4` 54.06 GB (50.34 GiB); `near_native` 55.84 GB (52.01 GiB); vision 3.34 GB (3.11 GiB) | vs unquantized BF16 body + native MXFP4 experts: `speedy-ht4` WT2 4k 0.00897 / OOD 8k 0.01617 (96.76% top-1); `near_native` WT2 0.00202 / OOD 0.00336 (98.68% top-1) |
+| libosmos | Base `nemochonk-nano` lossless: native MXFP4 experts + MXFP8 attention/shared + BF16 GDP/dense/latent/head. `--q8-dense` adds a Q8_0 dense overlay; `--int4` is a runtime W4A4 repack | Base 58.5 GB; `--q8-dense` 61.6 GB (58.5 + 3.1 GB overlay); `--int4` adds no file; `--vision` +3.3 GB | `--q8-dense` 0.0033 vs BF16; `--int4` 0.117 (88.3% top-1); base lossless pack preserves source precision |
+| hipEngine | Reads original safetensors directly; default builds W8 symmetric INT8 dense decode copies in memory, keeps BF16 trunk for prefill, native MXFP4 experts, checkpoint FP8 indexer/KV | Original 63.33 GB (58.98 GiB); no extra pack file; W8 copy size not published | No KLD published; ΔNLL +0.00163 vs BF16 strict over 3,267 tokens, 98.56% top-1 agreement (16/16 retrieval; 16/18 vs 15/18 task battery) |
+| Gufo + lucasmcoleman extension | Reads original safetensors directly; 8-bit dense baseline built in memory; `NEMOCHONK_DENSE4=1` adds a 4-bit dense copy | Original 63.33 GB (58.98 GiB); no extra pack file; 4-bit copy uses +1.92 GB memory | No KLD published; perplexity -1.58% to +0.73% vs BF16 vLLM (8-bit dense), +0.94% with 4-bit sim; top-choice 95.9% / 92.7% |
+| Gufo + gufochonk extension | GGUF: Q8_0 dense + native MXFP4 experts; MTP-3 sidecar; BF16 Pixtral projector | Trunk ~53.4 GB; MTP 1.80 GB; vision 3.38 GB | No KLD or perplexity sweep published; functional/retrieval checks and bitwise parity vs llama.cpp HIP |
+| Strata | Ultra: experts 4.02 bpw, dense 8.19/8.66 bpw + BF16 (~4.26 bpw overall); Compact: experts 2.92 bpw, dense 8.19/6.19 bpw + BF16 (~3.21 bpw overall) | Ultra 50.70 GB (47.22 GiB); Compact 38.15 GB (35.53 GiB); DMTP5 1.08 GB; vision 1.74 GB | vs original model, 5,760 tokens, full 262,144 vocab: Ultra 0.0097 (98.25% top-1); Compact 0.0418 (94.58% top-1) |
+| llama.cpp | Official GGUF `MXFP4`: routed experts MXFP4, other quantizable tensors Q8_0; MXFP4 MTP sidecar; Q8_0 mmproj. `Q2_K` variant: routed down experts Q2_K, up experts MXFP4 (no imatrix) | `MXFP4` 53.38 GB (49.72 GiB); MTP 3.53 GB (3.29 GiB); mmproj 1.83 GB (1.70 GiB); `Q2_K` 44.22 GB (41.19 GiB) | No KLD or perplexity published; no Strix Halo benchmark |
+| Project Maya | Maya-L: MXFP4 as published (bit-for-bit original); Maya-M: IQ3_S; Maya-S: IQ2_M; same vision file for all three | Maya-L 60.0 GB; Maya-M 45.9 GB; Maya-S 38.6 GB; vision 3.34 GB (download all files: 63.3 / 49.3 / 42.0 GB) | vs original model's own predictions, 80 held-out texts / 121K tokens: Maya-L 0 (original weights, 100% top-1); Maya-M 0.0197 (95.0%); Maya-S 0.0444 (92.7%) |
+
+Reference baselines differ across engines: Crucible measures against its exact
+runtime, faf against BF16 body + native MXFP4 experts, libosmos against
+BF16/reference, and Strata and Maya against the original model's predictions.
+These are not controlled cross-engine comparisons. vLLM (upstream and
+Mistral's fork) has no working `gfx1151` path in this snapshot, so no pack is
+listed.
+
 ## Published rates
+
+Quantization, filesize, and KLD for each pack are summarized in
+[Packs, filesize, and quality vs the released model](#packs-filesize-and-quality-vs-the-released-model).
 
 ### Single-stream decode and prefill
 
@@ -65,7 +96,7 @@ general engine landscape, see [External inference engines](EXTERNAL-ENGINES.md).
 | Gufo + gufochonk extension | Dec 17 | GGUF Q8_0 dense + MXFP4 experts + MTP-3 sidecar | 597 @ 30.6K; 654 @ 3.2K retrieval | 41.4 @ 30.6K; 49.1 @ 3.2K; 46.1 short arithmetic; 36.6 code | Ryzen AI Max+ 395 128 GB, Fedora 44, ROCm 10.2, 32,768 context, one slot, greedy |
 | Strata | 0.2.35+ | Ultra 50.70 GB (4.02 bpw experts, 8.19 bpw dense); Compact 38.15 GB (2.92 bpw experts); DMTP5 drafter optional | 410 (Ultra) / 471 (Compact) @ 4K | 32 / 33 with draft (Ultra); 34 / 36 (Compact) | Strix Halo, one chat at a time, greedy, 8 chat prompts up to 200 output tokens |
 | llama.cpp | support merged Dec 17–18 (#35028, #35052) | GGUF MXFP4: routed experts MXFP4, other quantizable tensors Q8_0; separate MXFP4 MTP sidecar; Q8_0 mmproj | No Strix Halo row | No Strix Halo row | PR test row is Metal: 25.40 AR / 28.64 MTP; gufochonk's Vulkan BF16-dense baseline was 326 prefill / 19.8 decode at 30.6K |
-| Project Maya | v1.2.34, Dec 20 | Maya-L 60.0 GB lossless; Maya-M 45.9 GB IQ3_S (KLD 0.0197 vs L); Maya-S 38.6 GB IQ2_M (KLD 0.0444) | No Strix Halo row | No Strix Halo row | Supports 96–192 GB Strix/Gorgon Halo, built-in MTP drafter, up to 8 parallel requests; README benchmark table has no Strix Halo entry |
+| Project Maya | v1.2.34, Dec 20 | Maya-L 60.0 GB lossless; Maya-M 45.9 GB IQ3_S (KLD 0.0197 vs original); Maya-S 38.6 GB IQ2_M (KLD 0.0444 vs original) | No Strix Halo row | No Strix Halo row | Supports 96–192 GB Strix/Gorgon Halo, built-in MTP drafter, up to 8 parallel requests; README benchmark table has no Strix Halo entry |
 
 Notes that change how to read the table:
 
@@ -110,7 +141,7 @@ Notes that change how to read the table:
 | Gufo + lucasmcoleman extension | One request at a time | 243K prompt: 1,027 tok/s prefill, 52.7 tok/s decode; 57.4 GiB GTT at 65K context, 59.6 GiB at 262K | MTP-2 default; 8-bit dense baseline; `DENSE4` trades accuracy for +10–17 tok/s |
 | Gufo + gufochonk extension | One request at a time | 30.6K: 597 prefill / 41.4 decode; vision chart 43.6 decode | Q8_0 dense not perplexity-swept; bitwise parity vs llama.cpp HIP |
 | Strata | One chat at a time | 1M max context (131K default); runs from 10 GB VRAM + 32/48 GB RAM | Ultra KLD 0.0097 (98.25% top-1); Compact 0.0418 (94.58% top-1) |
-| Project Maya | Up to 8 parallel requests (`--parallel`) | 96–192 GB Strix/Gorgon Halo, 1M context, on-demand pictures | No Strix Halo benchmark row; Maya-M/S quality relative to Maya-L given above |
+| Project Maya | Up to 8 parallel requests (`--parallel`) | 96–192 GB Strix/Gorgon Halo, 1M context, on-demand pictures | No Strix Halo benchmark row; Maya-M/S KLD and top-1 vs original are in the pack table above |
 | llama.cpp | No Strix Halo row | 1M context support in model; PR verified 128K baseline / 64K with MTP on Metal | Support landed Dec 17–18; no Strix Halo performance or quality report yet |
 
 ## Run recipes
