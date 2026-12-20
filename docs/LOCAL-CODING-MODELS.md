@@ -21,7 +21,7 @@ machine.
 | Memory class | Top pick | Notes |
 | --- | --- | --- |
 | 320 GB+ | [DeepSeek-V4.1-Flash-1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) | Large quantized/offloaded target; see the planning caveat below. |
-| 128 GB | [Mistral 5 Nano (NemoChonk) Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) | 95.2B-A6.7B; preview; provider targets one H100/H200. |
+| 128 GB | [Mistral 5 Nano (NemoChonk) Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) | 95.2B-A6.7B; preview; provider targets one H100/H200. See [NemoChonk on Strix Halo](NEMOCHONK-STRIX-HALO.md) for current local runtimes. |
 | 24 GB | [Qwen4-35B-A3B Unbound v1.4](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound) | nokeepai tune of Qwen4-35B-A3B; offload the n-gram/embedding table when needed. |
 | 16 GB | [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | Needs a suitable quantization/engine below its 32 GB VRAM recommendation. |
 
