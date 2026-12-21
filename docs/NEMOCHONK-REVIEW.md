@@ -540,6 +540,14 @@ Nano TP=1 entries, not first across all models. Sparkles and SparkChonk 0.4.0
 are uncapped; SparkChonk 0.3.0 Strict is capped at 2,200 MHz. Check the run
 card before comparing a single column.
 
+Basalt is absent from the top five because its board run is incomplete, not
+because the engine is slow: the uncapped/capped entries (44.3/43.9) used
+portable/chat-only mode after a tokenizer probe failure, returned HTTP 400 on
+11/12 quality tasks, and have no exact prefill or prompt NLL. The 15/15 decode
+gates and 22/24 needles are the usable signals. The Dec 20–21 forum run above
+is a fairer Basalt 0.6.2 comparison; mainline 0.9.0+ and the pending
+`b95c6b305` Spark rerun are not on the board.
+
 ### Run recipes (DGX Spark)
 
 All commands assume one DGX Spark (GB10, 128 GB unified memory, CUDA 13 and a
