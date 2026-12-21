@@ -184,7 +184,7 @@ built-and-tested target; a native Windows build exists. A model can also span
 two Strix Halo machines joined by USB4 (documented for DeepSeek-V4.1 Flash and
 Qwen3.8-Flash-Next). Community extensions add other families, including
 Mistral 5 Nano on `gfx1151` from original safetensors or GGUF; see
-[NEMOCHONK-STRIX-HALO.md](NEMOCHONK-STRIX-HALO.md).
+[NEMOCHONK-REVIEW.md](NEMOCHONK-REVIEW.md).
 
 Strengths:
 
@@ -322,7 +322,7 @@ Limits that matter for comparison:
   5 ecosystem license on NemoChonk).
 
 For current Strix Halo NemoChonk rates and recipes, see
-[NEMOCHONK-STRIX-HALO.md](NEMOCHONK-STRIX-HALO.md).
+[NEMOCHONK-REVIEW.md](NEMOCHONK-REVIEW.md).
 
 ### PaoAI
 
@@ -386,7 +386,7 @@ Limits that matter for comparison:
 - Benchmarks and losslessness claims are author-reported; engine is AGPL-3.0.
 
 For current Strix Halo NemoChonk rates and recipes, see
-[NEMOCHONK-STRIX-HALO.md](NEMOCHONK-STRIX-HALO.md).
+[NEMOCHONK-REVIEW.md](NEMOCHONK-REVIEW.md).
 
 ### Crucible
 
@@ -420,7 +420,7 @@ Limits that matter for comparison:
 - Benchmarks are author-reported, and model weights keep their own licenses.
 
 For current Strix Halo NemoChonk rates and recipes, see
-[NEMOCHONK-STRIX-HALO.md](NEMOCHONK-STRIX-HALO.md).
+[NEMOCHONK-REVIEW.md](NEMOCHONK-REVIEW.md).
 
 ### MBufo
 
