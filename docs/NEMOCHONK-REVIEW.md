@@ -1,8 +1,8 @@
 ---
 status: current
-owns: Current ways to run Mistral 5 Nano / NemoChonk Nano 95B-A7B on AMD Strix Halo (gfx1151) and NVIDIA DGX Spark / GB10 (sm_121), with published throughput, memory, quality, and run recipes.
+owns: Current ways to run Mistral 5 Nano / NemoChonk Nano 95B-A7B on AMD Strix Halo (gfx1151), discrete RDNA3 Radeon RX 7900 XT/XTX and PRO W7900 (gfx1100), and NVIDIA DGX Spark / GB10 (sm_121), with published throughput, memory, quality, and run recipes.
 ---
-# NemoChonk Nano (Mistral 5 Nano 95B) on Strix Halo and DGX Spark / GB10
+# NemoChonk Nano (Mistral 5 Nano 95B) on Strix Halo, RDNA3 (W7900 / 7900), and DGX Spark / GB10
 
 Snapshot: **2026-12-21**. Scope: `mistralai/NemoChonk-Nano-95B-A7B-Preview`
 (95.2B total, ~6.7B active, 1M context, Pixtral vision, native MXFP4 routed
@@ -10,7 +10,8 @@ experts, depth-3 MTP head, Tekken v15 tokenizer; checkpoint snapshot
 `9cd610c3f4de49ebdaed5ca745acee74757713d6`). The Mistral 5 Ecosystem
 Open-Weight License applies to the weights (modified MIT; Model-as-a-Service or
 organizations above $1B annual revenue need a separate agreement). This review
-covers AMD Strix Halo (`gfx1151`) and single NVIDIA DGX Spark / GB10 (`sm_121`).
+covers AMD Strix Halo (`gfx1151`), discrete RDNA3 Radeon RX 7900 XT/XTX and
+Radeon PRO W7900 (`gfx1100`), and single NVIDIA DGX Spark / GB10 (`sm_121`).
 
 Every external throughput and quality number below is **author-reported** by
 the engine project and has not been reproduced in this repo. The projects use
@@ -59,6 +60,27 @@ landscape, see [External inference engines](EXTERNAL-ENGINES.md).
 - **Not a Strix Halo route today:** upstream vLLM and Mistral's vLLM fork. The
   fork's NemoChonk path rejects ROCm `gfx1151` quantization and capability
   checks and depends on NVIDIA FlashInfer/CuTe-DSL kernels.
+
+### W7900 / 7900 XT / 7900 XTX summary
+
+- **Fastest published 7900 XT 20 GB setup (single card + RAM offload):**
+  [Strata](#strata-gfx1100) 0.2.36.1 / `strata-nemochonk` 0.1.88
+  (`hip-rx7900`), Compact pack, 128K context, DMTP-5: **88.3 tok/s decode**
+  (**70.3** plain) and **925.7 / 1,266.3 tok/s** prefill at 4K / 32K. Compact
+  is 35.53 GiB with ~30.7 GiB of experts; what does not fit in 20 GB runs from
+  host RAM.
+- **W7900 48 GB:** same `gfx1100` HIP binary; no published NemoChonk benchmark
+  found. Compact (35.53 GiB) and Maya-S (38.6 GB) fit fully in VRAM; Maya-M
+  (45.9 GB) is borderline; Ultra (47.22 GiB) and Maya-L (60 GB) do not fit.
+  Projection only: the 32 GB RDNA4 R9700 row in the same Strata table is
+  118.5 tok/s Compact DMTP-5.
+- **Two cards:** a W7900 + 7900 XT (68 GB) holds Ultra/Maya-M/Maya-L in VRAM
+  and is the fastest capacity layout, but on AMD today only [Project
+  Maya](#project-maya-gfx1100) splits NemoChonk across cards (layer split for
+  mixed cards, HIP TP=2 for same-kind cards). Strata's `--peer-device` /
+  `--peer-pool` path is CUDA-only and its HIP build runs one card; the launcher
+  also plans single-GPU for NemoChonk. No measured AMD dual-card NemoChonk
+  result was found.
 
 ### DGX Spark / GB10 summary
 
@@ -371,6 +393,126 @@ Do not plan on it for `gfx1151` today. Mistral's vLLM fork targets NVIDIA
 Hopper/Blackwell; its ROCm path rejects the Mistral MXFP8/MXFP4 quantization
 and sparse-MQA capability checks and depends on CUDA-only FlashInfer/CuTe-DSL
 kernels.
+
+## W7900 / 7900 XT / 7900 XTX (gfx1100): single card + offload and dual card
+
+Snapshot: **2026-12-21**. Scope: Radeon RX 7900 XT (20 GB, 800 GB/s), RX 7900
+XTX (24 GB, 960 GB/s), and Radeon PRO W7900 (48 GB, 864 GB/s), all RDNA3
+`gfx1100` discrete cards. They share HIP engine builds (`rx7900` in Strata,
+`gfx1100` in Maya) but have no unified memory: weights that do not fit in VRAM
+run on the CPU from system RAM, so host RAM size, bandwidth and core count
+directly set offloaded decode speed. Every rate below is author-reported or
+shipped-release measured by the project; no W7900 NemoChonk benchmark and no
+AMD two-card NemoChonk benchmark were found. Strix-only engines (Crucible, faf,
+and hipEngine's NemoChonk path) target `gfx1151` and do not apply.
+
+### Fit: what each card holds
+
+| Pack | On-disk size | Quality (author-reported) | 20 GB 7900 XT / 24 GB 7900 XTX | 48 GB W7900 |
+| --- | ---: | --- | --- | --- |
+| Strata Compact | 35.53 GiB (38.15 GB), ~30.7 GiB experts | KLD 0.0418, 94.58% top-1 vs original | Experts partly in VRAM, rest in RAM (tested) | Fits fully in VRAM |
+| Strata Ultra | 47.22 GiB (50.70 GB), ~42.2 GiB experts | KLD 0.0097, 98.25% top-1 vs original | Most experts in RAM | Does not fit; several GiB of experts spill to RAM |
+| Maya-M | 45.9 GB (42.8 GiB weights), IQ3_S | KL 0.0197 vs Maya-L | Experts partly in VRAM, rest in RAM (tested on 7900 XTX) | Borderline: may need a small spill or shorter context |
+| Maya-S | 38.6 GB (36.0 GiB), IQ2_M | KL 0.0444 vs Maya-L | Experts partly in VRAM, rest in RAM (tested on 7900 XTX) | Fits fully in VRAM |
+| Maya-L | 60.0 GB (55.8 GiB), lossless MXFP4 | Reference for Maya-M/S | Heavy RAM offload (tested on 7900 XTX) | Does not fit |
+| Unsloth UD-Q4_K_XL | 53.38 GB | KLD 0.0016, 98.28% top-1 vs UD-Q8_K_XL | Heavy RAM offload | Does not fit fully; ~5–8 GiB offload |
+| Unsloth UD-Q3_K_XL / UD-IQ3_XXS | 49.91 GB / 41.40 GB | KLD 0.0081 (96.28%) / 0.0418 (92.19%) | Offload required | Q3_K_XL borderline; IQ3_XXS fits |
+
+References differ: Strata KLD is vs the original model, Maya KL vs Maya-L, and
+Unsloth KLD vs its UD-Q8_K_XL lossless conversion; do not compare across rows.
+48 GB is ~44.7 GiB usable before KV/runtime reserves, which is why the 47.22
+GiB Ultra pack still spills on a W7900.
+
+### Single card + RAM offload: published rates
+
+| Engine / version | Card and host | Pack, context | Prefill (tok/s) | Plain decode | MTP / drafted decode | Notes |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| Strata 0.2.36.1, `strata-nemochonk` 0.1.88 (`hip-rx7900`) | RX 7900 XT 20 GB, Linux HIP | Compact, 128K | 925.7 @4K / 1,266.3 @32K | 70.3 | **88.3** (DMTP-5) | Shipped release table, one chat, greedy, defaults |
+| Strata standalone HIP build (PR #10173) | RX 7900 XT 20 GB, i7-13790F, 42.6 GB RSS | Q3_K_M GGUF (~47.6 GB), 33K | 719–924 (512–32K) | 67–76 | not reported | Peak VRAM 19.8 GiB; no prefix cache; many 33–60-token outputs |
+| Strata standalone HIP build (PR #10173 comment) | RX 7900 XTX 24 GB, 12 threads | MXFP4 GGUF 53.38 GB, 33K | 598–829 | 69–77 | not reported | 38.9% experts in VRAM (17.34 GiB), 44.62 GiB host experts; 84–92% VRAM hit |
+| Strata HIP fork build (PR #10173 comment) | RX 7900 XTX 24 GB, PCIe 4.0 x4, 62 GB RAM | UD-Q4_K_XL 53.4 GB + MTP Q8_0, 33K | 528 @5.5K; 138 @1.4K (339 with cold-expert prefill patch) | — | 54.6 (MTP depth 3) | Median of 6 samples, 48–56 range |
+| Project Maya v1.2.29 | RX 7900 XTX 24 GB + 64 GB DDR4-3000, Ryzen 7 5800X3D, Windows 11 | 64K | 797–1,001 (2K/8K) | Maya-S 48.6; Maya-M 35.5; Maya-L 25.1 | Maya-S 59.0; Maya-M 41.4; Maya-L 20.9 | 3×256-token greedy answers; MTP hurts Maya-L at ~78% CPU experts |
+| Project Maya v1.2.32 | RX 7900 XTX 24 GB + 128 GB DDR3-1866, Xeon E5-2686 v4 (18C/36T) | Maya-L, 256K | 496 @8K; 649 @2K | not reported | 61.6 (77% drafts accepted) | 32 CPU threads; 3,691 experts VRAM / 10,645 RAM / 0 SSD |
+| Project Maya v1.2.28–v1.2.31 | RX 7900 XTX 24 GB + 192 GB host RAM (Ryzen AI Max+ PRO 495, USB4 eGPU) | 32K | Maya-M 2,520/2,394 (2K/8K); Maya-S 2,897/2,646; Maya-L 1,899/1,816 | Maya-M/S 57.5 | Maya-M 96.7–106.2; Maya-S 89.4–117.9; Maya-L 84.1 (v1.2.28) | Fast host-RAM best case; Maya-L plain 57.2 |
+| llama.cpp Vulkan build `80ca635` | RX 7900 XTX 24 GB | MXFP4 53.38 GB, same prompt sizes | 341–456 | 34–45 | — | Same pack/prompts as the 69–77 Strata row above |
+
+**W7900 48 GB (projection, no measurement found).** The W7900 runs the same
+`gfx1100` HIP binaries. With Compact fully resident it should beat the 20 GB
+7900 XT's 88.3 tok/s DMTP-5 row and avoid RAM offload; a 32 GB RDNA4 R9700 in
+the same Strata 0.2.36 table measured 118.5 tok/s Compact (76.7 plain) and
+101.8 tok/s Ultra (60.4 plain) with DMTP-5 at 128K, which is a useful anchor but
+not a W7900 measurement. For single-card W7900, Compact is the clear fit;
+Maya-S also fits fully, while Maya-M is borderline and Ultra/Maya-L still need
+RAM offload (or a second card).
+
+**Host RAM matters more than the card name once experts spill.** The 64 GB
+DDR4 Windows 7900 XTX run and the 192 GB fast-RAM 7900 XTX run differ by roughly
+2–3x in decode and prefill. A 7900 XT/XTX with 64 GB DDR4 should be planned
+around the 40–60 tok/s Maya rows or the 88 tok/s Strata Compact row, not the
+100+ tok/s best-case host-RAM rows.
+
+### Dual card options
+
+| Configuration | Total VRAM | Fit | Engine path |
+| --- | ---: | --- | --- |
+| W7900 48 GB + 7900 XT 20 GB | 68 GB | Ultra, Maya-M, Maya-S, UD-Q4_K_XL fit in VRAM; Maya-L tight at long context | Project Maya layer split (mixed AMD cards); Strata HIP cannot use the second card |
+| W7900 48 GB + 7900 XTX 24 GB / 2× W7900 | 72 / 96 GB | Same as above with more headroom; 2× W7900 can also use HIP TP=2 | Maya layer split (mixed) or HIP TP=2 (same-kind W7900s) |
+| 2× 7900 XT 20 GB | 40 GB | Compact / Maya-S fit; Ultra and Maya-M still need RAM offload | Maya layer split + RAM tier; Strata single card |
+| 2× 7900 XTX 24 GB | 48 GB | Compact and Maya-S fit; Ultra 47.22 GiB does not fit fully | Maya layer split or HIP TP=2; Strata single card |
+
+- **Project Maya is the only engine with an AMD two-card NemoChonk path in this
+  snapshot.** It supports layer splits across two different AMD architectures
+  (one small host-memory hop per token, no P2P required) and HIP TP=2 for
+  same-kind cards (v1.2.32). A measured R9700 32 GB + RX 7900 XT 20 GB layer
+  split (Maya-S, 8K context, 192 GB RAM + 90 GB RAM tier, v1.0.11) ran ~33
+  tok/s with MTP vs ~15 tok/s on the 7900 XT alone, with 4K prefill 490 vs 414
+  tok/s and 39 back-to-back requests clean. No W7900 + 7900 XT NemoChonk
+  measurement was found; with 68 GB the experts should fit in VRAM, so expect
+  it to beat the single-card + RAM rows, but treat that as a projection.
+- **Strata cannot split NemoChonk across two AMD cards today.** The HIP build
+  links `ncx_peer_hip_stub.cpp`, which rejects `--peer-device` ("two-GPU expert
+  parallelism is not available in the HIP build") and `--peer-pool` ("requires
+  CUDA"); a 2× 7900 XT user on 0.1.87 confirmed the engine falls back to GPU 0.
+  The launcher also plans single-GPU for NemoChonk (#10334), and even the CUDA
+  peer plan requires all experts to fit in VRAM (no hybrid peer + RAM fallback).
+  On AMD, Strata is one card + RAM.
+- **Two 7900 XT 20 GB cards** give 40 GB, not enough to hold Ultra/Maya-L; Maya
+  layer split adds 20 GB of expert cache but still uses the RAM tier, and
+  Strata stays on one card.
+- **llama.cpp** can split layers across cards (`--split-mode layer` / tensor
+  split) and offload experts (`--n-cpu-moe` / `-ot`), but it was roughly half
+  Strata's decode speed on the same 7900 XTX/MXFP4 pack (34–45 vs 69–77 tok/s)
+  and has no published AMD dual-card NemoChonk result.
+
+### Run recipes (gfx1100)
+
+#### Strata (gfx1100)
+
+Use `strata-nemochonk` 0.1.88 (0.2.36.1 hotfix); 0.1.87 had a long-prefill
+corruption bug on RX 7900 XTX that 0.1.88 fixes. Compact is the tested 20 GB
+pack; W7900 can also run Ultra with host RAM.
+
+```sh
+strata update                      # ensure strata-nemochonk 0.1.88
+strata launch --family nemochonk --model compact --context 131072 --mtp on
+```
+
+Check `/v1/status` that `drafting.on` is true: on Linux AMD with an unreadable
+card name, the launcher can drop DMTP-5 while claiming RDNA3 is supported
+(#10538). Use `--vision off` for text-only to save VRAM.
+
+#### Project Maya (gfx1100)
+
+```sh
+./setup.sh --backend hip
+./maya.sh --setup --model nemochonk-maya-m     # or nemochonk-maya-s / nemochonk-maya-l
+./maya.sh
+```
+
+Add `--gpus 0,1` when setting up two supported AMD cards (mixed cards use a
+layer split; setup puts the larger-VRAM card first). On a single 24 GB card
+with 64 GB RAM, Maya-S or Maya-M is the practical pick; Maya-L wants 128 GB+
+RAM or a two-card layout.
 
 ## DGX Spark / GB10
 
@@ -929,6 +1071,12 @@ streams; no full 1M prompt test was found.
 - No engine in this snapshot publishes a matched, same-host comparison against
   the others for NemoChonk on Strix Halo. The closest is gufochonk's
   within-extension comparison against a Vulkan llama.cpp baseline.
+- **W7900 / 7900 gap:** no W7900 NemoChonk benchmark and no AMD two-card
+  NemoChonk benchmark were found. The 7900 XTX rows mix Strata and Maya builds,
+  packs and host RAM (64 GB DDR4 vs 128 GB DDR3 vs 192 GB fast RAM), so do not
+  combine them into one ranking; Strata's HIP build does not support the
+  two-GPU peer path (`ncx_peer_hip_stub.cpp`), and Maya's high 7900 XTX rows use
+  a fast 192 GB host-RAM setup.
 - Quality varies by pack: lossless/source weights, Q8 dense overlays, HT4/Q4/Q5
   bodies, and W4A4 `--int4` are not interchangeable. Use each project's KLD,
   perplexity, and task/retrieval evidence before trading quality for speed.
@@ -1008,6 +1156,33 @@ Shared model card:
   <https://github.com/ggml-org/llama.cpp/pull/35052> · GGUF:
   <https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF>
 - Project Maya: <https://github.com/mw00/project-maya>
+
+### W7900 / 7900 XT / 7900 XTX sources
+
+- Strata v0.2.36 release (includes 0.2.36.1 / `strata-nemochonk` 0.1.88 hotfix
+  and the 7900 XT Compact speed table):
+  <https://github.com/Niko1221/Strata/releases/tag/v0.2.36>
+- Strata NemoChonk HIP build and 7900 XT/XTX reports:
+  <https://github.com/Niko1221/Strata/pull/10173> (body and comments)
+- Strata multi-GPU NemoChonk issues and HIP peer stub:
+  <https://github.com/Niko1221/Strata/issues/10334> ·
+  <https://github.com/Niko1221/Strata/issues/10354> ·
+  [`ncx_peer_hip_stub.cpp`](https://github.com/Niko1221/Strata/blob/main/engine/src/nemochonk/ncx/ncx_peer_hip_stub.cpp)
+- Strata 0.1.87 long-prefill regression and 0.1.88 fix:
+  <https://github.com/Niko1221/Strata/issues/10524>
+- Strata DMTP-5 detection on Linux AMD:
+  <https://github.com/Niko1221/Strata/issues/10538>
+- Project Maya NemoChonk docs and AMD guide:
+  <https://github.com/mw00/project-maya> ·
+  [`docs/AMD_MAYA.md`](https://github.com/mw00/project-maya/blob/main/docs/AMD_MAYA.md) ·
+  [`docs/MODELS.md`](https://github.com/mw00/project-maya/blob/main/docs/MODELS.md)
+- Project Maya 7900 XTX community reports:
+  <https://github.com/mw00/project-maya/issues/1866> (64 GB DDR4, Windows) ·
+  <https://github.com/mw00/project-maya/issues/1937> (128 GB DDR3, Linux)
+- Project Maya releases (7900 XTX host-RAM rows and HIP TP=2):
+  <https://github.com/mw00/project-maya/releases> (v1.2.28–v1.2.35)
+- Unsloth NemoChonk GGUF sizes and KLD table:
+  <https://unsloth.ai/docs/models/mistral-5-nemochonk>
 
 ### DGX Spark / GB10 sources
 
