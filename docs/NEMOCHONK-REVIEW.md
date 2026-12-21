@@ -16,9 +16,10 @@ Every external throughput and quality number below is **author-reported** by
 the engine project and has not been reproduced in this repo. The projects use
 different prompts, output lengths, packs, context settings, sampling, and
 concurrency protocols, so rows are leads, not a controlled leaderboard. For DGX
-Spark, the exception is one community same-harness comparison on a single host,
-labeled as such; it is still not a vendor-controlled leaderboard. For the
-general engine landscape, see [External inference engines](EXTERNAL-ENGINES.md).
+Spark, the exceptions are one community same-harness comparison on a single host
+and the SparkModelBench leaderboard's separate community runs, both labeled as
+such; neither is a vendor-controlled leaderboard. For the general engine
+landscape, see [External inference engines](EXTERNAL-ENGINES.md).
 
 ## Short answer
 
@@ -68,11 +69,21 @@ general engine landscape, see [External inference engines](EXTERNAL-ENGINES.md).
   aggregate at C=8, 11/12 quality and 24/24 two-hop needles. Strict mode keeps
   every target weight unmodified with pure BF16 KV at **45.1 / 42.4 / 76.2
   tok/s** and 4.4–4.5K prefill. AGPL-3.0.
-- **Fastest claimed single-stream:** [Relay-Engine](#relay-engine) (84.6 prose /
+- **Current SparkModelBench #1 (community run):** [Sparkles](#sparkles) v3.6.0
+  leads the NemoChonk Nano TP=1 board at **96.7 SparkIndex** (SparkChonk 0.4.0
+  is #2 at 90.3). It serves the official Preview checkpoint with modified
+  precision (MXFP4 experts, MSE-NVFP4 dense, FP8 KV, NVFP4 MTP draft) and
+  measured **96.1 code / 97.1 prose / 148.0 structured tok/s**, **8,604 tok/s**
+  cold prefill at 32K, **293.5 tok/s** aggregate at C=8, 10/12 quality and
+  24/24 two-hop needles, uncapped at stock boost. MIT; community submission,
+  not a vendor-controlled run.
+- **Fastest author-claimed single-stream:** [Relay-Engine](#relay-engine) (84.6 prose /
   104.3 code / 130.4 math with NVFP4 trunk and MXFP4 experts;
   source-available) and [ZackO2o Hyper-Blackwell
   v8](#other-dgx-routes) (89.8 code / 88.5 prose / 122.2 long on an uncensored
-  derivative; 33 patches; unreproduced). For the official checkpoint on vLLM,
+  derivative; 33 patches; unreproduced). Sparkles's SparkModelBench numbers
+  above are the current standardized-harness lead; these two claims use
+  different protocols. For the official checkpoint on vLLM,
   [0x666c6f](#0x666c6f-vllm-fork) reports **84.28 tok/s** c1 / **299.48** c8 on
   its production combo (3-bit experts, adaptive top-k, Q2 head screen) and
   **69.92 / 228.32** with the weight-preserving stack (INT4-g32 base, no
@@ -87,7 +98,8 @@ general engine landscape, see [External inference engines](EXTERNAL-ENGINES.md).
   (8 slots; 4,964 prefill / 69.5 decode at 32K; 8×32K 4,736 prefill / 263.9 Σ
   decode; 524K drops to 35.7); [0x666c6f](#0x666c6f-vllm-fork) vLLM (1M needle
   pass at 1,047,988; 1M config 2.83M GPU KV tokens, 2.70× max concurrency).
-- **Best prefill:** SparkChonk **6,287–6,513** @ 8–32K; Basalt **4,964** @ 32K;
+- **Best prefill:** Sparkles **8,604** @ 32K (SparkModelBench, uncapped);
+  SparkChonk **6,287–6,513** @ 8–32K; Basalt **4,964** @ 32K;
   Nosia **4,582** @ 16K; sojufx ~**4,140** @ 24K; 0x666c6f **3.6–4.3K**
   (run spread); tonyd2wild **3.2–3.3K**; TensorFold **2,773** @ 19K; Relay
   **1,350** @ 256 rows.
@@ -388,6 +400,7 @@ not necessarily unmodified runtime precision.
 
 | Route / pack | Filesize / memory | Weight changes | Quality evidence (author-reported unless noted) |
 | --- | --- | --- | --- |
+| [Sparkles](#sparkles) v3.6.0 | Original 63.33 GB; author reports 52.85 GiB server / 52.74 GiB CLI; SparkModelBench run peak UMA 94.32 GiB | Official MXFP4 experts; R5 MSE-NVFP4 dense projections with prefill-only MXFP8 on 4 dense MLPs + 35 `gdp_out_proj`; FP8 DSA/KV; NVFP4 MTP draft; checkpoint-native MXFP8 LM head with Q2/AffQ4 screening | SparkModelBench 96.7 SparkIndex, 10/12 quality, 24/24 needles, 15/15 decode gates, NLL +0.0084 short / +0.0069 32K, `lossy: null`, `checkpoint_use: modified`; author 12/12 smoke, 32K replay, 4×128K and 1M prefill |
 | [SparkChonk](#sparkchonk) 0.4.x | Original 63.33 GB; ~87 GiB free CUDA memory for default 1M + vision; BF16 KV pool 4.44M tokens (Spark 0.4.1) / 4.19M (Strict) | Spark: MXFP8 dense/shared/attention/bottlenecks, NVFP4 32 GDP layers + draft layer, original MXFP4 experts. Strict: unmodified checkpoint + pure BF16 KV | Strict bit-identical prompt NLL to 0.3.0 (max chunk diff 0); Spark NLL +0.0127 short / +0.0033 32K vs Strict; 11/12 RigMark, 24/24 needles, 15/15 decode gates, 20/20 fidelity, SparkIndex 91.1 |
 | [0x666c6f vLLM fork](#0x666c6f-vllm-fork) | Original; no new pack. Production config model load 78.27 GiB, 16 GiB KV, 262K, 16 seqs; 1M config 2.83M GPU KV tokens (2.70× max concurrency) | Online profiles: 8-bit (MXFP8 trunk + FP8 head), INT4-g32 hybrid, 3-bit `fp3` experts + adaptive top-k; L7 sparse W2 adds +23.1 GiB RAM; Q2 head is a screen with exact rescore | No full KL; tonyd2wild's same-family 8-bit/INT4-g32 measurements are the closest reference (KL 0.0101 / 0.02775); 3-bit + adaptive gated on GSM8K 293/300, Needle 35K, 1M needle pass; weight-preserving stack GSM8K 292/300 |
 | [tonyd2wild vLLM fork](#tonyd2wild-vllm-fork) | Original; E32 53.9 GiB no-MTP / 55.6 GiB MTP; stock 58.1 / 59.8 GiB; 5.06–5.42M KV tokens at GMU 0.75; 1M context | E32 default: INT4-g32 GDP/FFN/shared/MTP/lm_head + SparseMQA/latent MXFP8; B 8-bit; E INT4-g16; stock unmodified | E32 KL 0.02775 / top-1 0.9453 vs stock; B KL 0.0101 / 0.9653; stock noise floor 0.00466 / 0.9769; E32 GSM8K-300 294/300; 17/17 checks; 131K, 523K and 1M needles pass |
@@ -409,6 +422,7 @@ KL and GSM8K numbers are not interchangeable across rows.
 
 | Route / version | Prefill (tok/s) | Plain decode (AR) | MTP / drafted decode | Concurrent | Conditions |
 | --- | ---: | ---: | ---: | ---: | --- |
+| Sparkles v3.6.0 | 8,504 / 8,604 / 8,375 / 7,951 / 6,648 @ 8K / 32K / 64K / 131K / 262K | 68.1 AR (author, NVFP4 + MXFP8) | 96.09 code / 97.11 prose / 148.02 structured (SparkModelBench; default MTP) | C1 82.4 / C2 128.1 / C4 200.5 / C8 293.5 agg (RigMark) | 1× Spark, TP=1, 1M, FP8 KV, uncapped stock boost; modified precision; author reports 3,080 @ 1M and 7,130 @ 4×128K |
 | SparkChonk 0.4.0 Spark | 6,287 / 6,513 / 6,143 / 5,485 / 4,252 @ 8K / 32K / 64K / 131K / 262K | not published separately | 75.53 code / 72.67 prose / 117.99 structured (adaptive MTP) | C4 188.0 / C8 285.5 agg | 1× Spark, TP=1, 1M, 16 lanes / 32 slots, BF16 KV, sparkgov balanced; 0.4.1 certified head adds ~0.87 GiB and ~6% SparkProbe decode delta (65.5 → 61.2) |
 | SparkChonk 0.4.0 Strict | 4,372 / 4,522 / 4,358 / 4,017 / 3,020 @ 8K / 32K / 64K / 131K / 262K | not published separately | 45.13 code / 42.35 prose / 76.15 structured | C4 114.3 / C8 185.4 agg | unmodified checkpoint, BF16 KV, lossless adaptive MTP-7 |
 | 0x666c6f production combo (`59b77cc`: INT4-g32 + `fp3` 3-bit + adaptive top-k + L2–L8 + shortlist + Q2) | 3,564–4,265 cold @ ~6–8K (run spread); 3,507 @ 32K; 1M branch: 3,335 @ 131K, 2,077 @ 524K | — | 84.28 c1 / 299.48 c8 (MTP=1; c8 spread 1.57) | Separate closed-loop sweep: 83.13 / 203.08 / 286.41 / 313.13 at c1/c4/c8/c16 | Production config: 16 GiB KV, 262K, 16 seqs; 1M needle 1,047,988 at 764.52 s TTFT; GSM8K 293/300; Needle 35K pass |
@@ -426,6 +440,12 @@ KL and GSM8K numbers are not interchangeable across rows.
 
 Notes that change how to read the table:
 
+- **Sparkles v3.6.0** is the current SparkModelBench NemoChonk Nano TP=1
+  leader (96.7), but the run is a community submission, not a vendor-controlled
+  run. It is uncapped at stock dynamic boost and modifies target precision
+  (MSE-NVFP4 dense, FP8 KV); compare it with the other uncapped rows, not the
+  2,200 MHz house runs. Its 1M prefill (3,080 tok/s) is author-reported; the
+  SparkModelBench receipt covers needles to 128K, not full 1M retrieval.
 - **0x666c6f** has several same-repo references: the headline production combo
   is 84.28 c1 / 299.48 c8; other same-repo runs report 81.53 / 293.38 and
   83.54 / 220.98 under different KV/sequence settings. The 3-bit experts and
@@ -448,12 +468,14 @@ Notes that change how to read the table:
 
 ### Independent same-harness comparison (DGX Spark)
 
-The only same-harness multi-engine run found is a community comparison on one
+The only same-host multi-engine run found is a community comparison on one
 Spark (`spark3`, TP=1) posted Dec 20–21, 2026. It used different engines, packs
 and slot counts, but one client harness, one host, and two runs per sweep
 point. Treat it as the best available cross-engine sanity check, not a
 vendor-controlled leaderboard. The same run also included Qwen3.8-Flash-Next
 (TEB 89; 2,042.6 prefill / 44.4 decode at 409,344); its rows are omitted here.
+SparkModelBench adds a common harness across separate community submissions;
+its current NemoChonk Nano TP=1 snapshot is below.
 
 | Stack | Engine / pack | Slots / context | Notes |
 | --- | --- | --- | --- |
@@ -498,11 +520,50 @@ Caveats from that run:
 - **Coverage:** this run did not include SparkChonk, 0x666c6f, sojufx,
   TensorFold, Relay, DS4 or ZackO2o, so the cross-engine comparison is partial.
 
+#### SparkModelBench snapshot (same harness, separate runs)
+
+The public SparkModelBench page for NemoChonk Nano TP=1 listed these top five
+runs on 2026-12-21. All five list the official Preview checkpoint; all are
+community submissions, not one simultaneous host sweep.
+
+| Rank | Engine | SparkIndex | Code / prose / structured (tok/s) | Prefill 32K (tok/s) | C8 agg (tok/s) | Quality | Notes |
+| ---: | --- | ---: | --- | ---: | ---: | ---: | --- |
+| 1 | [Sparkles](#sparkles) v3.6.0 | 96.7 | 96.1 / 97.1 / 148.0 | 8,604 | 293.5 | 10/12 | Uncapped; MXFP4 + MSE-NVFP4, FP8 KV; modified; 24/24 needles |
+| 2 | SparkChonk 0.4.0 (Spark) | 90.3 | 75.5 / 72.7 / 118.0 | 6,513 | 285.5 | 11/12 | Uncapped; MXFP4 + MXFP8 + NVFP4, BF16 KV; modified; 24/24 needles |
+| 3 | Nosia Nano 8.0.0 (FP4 + MTP) | 82.7 | 90.5 / 84.8 / 118.2 | 5,217 | 187.1 | 10/12 | Lossy red; 264K context; FP8 KV; modified; 24/24 needles |
+| 4 | Tortoise v0.1.29 | 78.0 | 62.9 / 55.7 / 70.8 | 3,809 | 206.0 | 10/12 | MXFP4 experts, FP8/MXFP8 dense, FP8 KV; MTP-2+SAM; modified; 24/24 needles |
+| 5 | SparkChonk 0.3.0 (Strict) | 77.2 | 43.8 / 40.4 / 69.7 | 4,238 | 192.1 | 11/12 | Native; 2,200 MHz cap; BF16 KV; 24/24 needles |
+
+The board's SparkIndex weights quality/recall/NLL at 45% and serving at 55%,
+normalized within each model family. "No. 1" here means first among NemoChonk
+Nano TP=1 entries, not first across all models. Sparkles and SparkChonk 0.4.0
+are uncapped; SparkChonk 0.3.0 Strict is capped at 2,200 MHz. Check the run
+card before comparing a single column.
+
 ### Run recipes (DGX Spark)
 
 All commands assume one DGX Spark (GB10, 128 GB unified memory, CUDA 13 and a
 580-series or newer driver). Run one large server at a time; stop the previous
 one before loading another. Check each engine's license before deploying.
+
+#### Sparkles
+
+Official checkpoint, 1M context, FP8 KV, MTP, vision; MIT.
+
+```sh
+git clone https://github.com/devteapot/Sparkles.git
+cd Sparkles
+make -j$(nproc) all
+mkdir -p models
+hf download mistralai/NemoChonk-Nano-95B-A7B-Preview \
+  --local-dir models/Mistral-5-Nano
+./build/sparkles serve --arch m5 --model models/Mistral-5-Nano --port 8080
+```
+
+Needs GB10 (`sm_121a`) or Blackwell SM12x, CUDA 13.5, C++17, and GCC. The
+default M5 backend uses official MXFP4 experts, MSE-NVFP4 dense projections,
+FP8 KV, and adaptive MTP; `--dense-mode fp8` is an opt-in alternative. The
+SparkModelBench run used the zero-flag default at stock dynamic boost.
 
 #### SparkChonk
 
@@ -727,18 +788,24 @@ hf download mistralai/NemoChonk-Nano-95B-A7B-Preview \
 scripts/serve.sh 127.0.0.1:30001
 ```
 
-The license allows use of unmodified copies but requires written permission
-to modify or redistribute. The published GB10 results cover up to 4 streams;
-no full 1M prompt test was found.
+The recipe uses the official Preview checkpoint, not an uncensored derivative;
+the "uncensored" label in its `mix1500` NLL line refers to the evaluation
+corpus. The license allows use of unmodified copies but requires written
+permission to modify or redistribute. The published GB10 results cover up to 4
+streams; no full 1M prompt test was found.
 
 #### Other DGX routes
 
 - **ZackO2o Hyper-Blackwell v8:** 33 patches plus side-by-side CUDA 13.5;
   claims 5,330 tok/s cold 32K prefill, 89.8 code / 88.5 prose / 122.2
   long-context decode, 373.6 tok/s 32-way HTTP, 48–49/50 GSM8K-50, 1M context
-  and vision. It uses the `OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored`
-  derivative, so its quality and speed are not directly comparable to
-  official-checkpoint rows; the claims were not independently reproduced.
+  and vision. Its README benchmarks use the
+  `OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored` derivative, so its quality
+  and speed are not directly comparable to official-checkpoint rows; the repo
+  also supports the official Preview checkpoint, and its SparkModelBench v7
+  receipts list the official Preview checkpoint, so the leaderboard row and
+  README headline numbers may not be the same weights. The claims were not
+  independently reproduced.
 - **llama.cpp:** NemoChonk support merged in PRs #35028 and #35052 (Dec 17–18);
   the official GGUF is MXFP4 with a separate MTP sidecar and Q8_0 mmproj. No
   GB10 benchmark was found in this snapshot.
@@ -776,10 +843,13 @@ no full 1M prompt test was found.
   warns that cooling changes sustained clocks. Pin the pack, context, KV
   format, power profile, and cooling for any comparison.
 - **DGX Spark same-host gap:** the Dec 20–21 forum comparison is the only
-  same-harness multi-engine run found, and it covers Basalt, vLLM E32, Tandem
+  same-host multi-engine sweep found, and it covers Basalt, vLLM E32, Tandem
   H2 and Nosia 512K×4 only—not SparkChonk, 0x666c6f, sojufx, TensorFold, Relay,
-  DS4 or ZackO2o. Vendor numbers use different prompts, packs, MTP depths, KV
-  formats and slot counts; do not build a single ranking from them.
+  DS4 or ZackO2o. SparkModelBench adds a common harness across separate
+  community submissions (Sparkles, SparkChonk, Nosia, Tortoise, ZackO2o, ...),
+  but those runs differ in date, clock policy and completeness; do not treat
+  either source as a single controlled ranking. Vendor numbers use different
+  prompts, packs, MTP depths, KV formats and slot counts.
 - **DGX Spark official support:** there is no official Mistral/NVIDIA GB10
   release in this snapshot; every fast route is community code. Upstream
   vLLM, SGLang and TensorRT-LLM have no working NemoChonk GB10 path here;
@@ -787,18 +857,22 @@ no full 1M prompt test was found.
 - **1M verification on DGX Spark:** several engines support or configure 1M,
   but only tonyd2wild (1,048,085-token needle), 0x666c6f (1,047,988-token
   needle, 764.5 s TTFT) and Basalt's long gate (~1,035,000 tokens) published a
-  full-length retrieval. SparkChonk, Tandem, sojufx, TensorFold, Nosia 512K×4
-  and others publish tests at shorter depths (60K–524K) or describe 1M as
-  configured/experimental. Distinguish "supports 1M" from "verified at 1M".
+  full-length retrieval. Sparkles reports 1M prefill and 4×128K retrieval, with
+  SparkModelBench needles only through 128K. SparkChonk, Tandem, sojufx,
+  TensorFold, Nosia 512K×4 and others publish tests at shorter depths
+  (60K–524K) or describe 1M as configured/experimental. Distinguish "supports
+  1M" from "verified at 1M".
 - **DGX Spark weight and quality claims:** "lossless" refers to different
   scopes: SparkChonk Strict (all target weights), SparkChonk Spark (BF16 KV and
   certified head, but NVFP4 GDP layers), Basalt mainline (MXFP4 experts plus
   MXFP8 projections vs the release), Basalt Aktor base (KL 1.57e-07 vs BF16
-  reference), Tandem H2 (original experts plus EXL3 trunk) and Relay (NVFP4
-  trunk plus original experts). 0x666c6f/tonyd2wild/sojufx profiles modify the
-  trunk and/or experts; adaptive top-k changes output; Zack uses an uncensored
-  derivative. Pin checkpoint, pack, flags, MTP depth, KV format, context and
-  sampling.
+  reference), Tandem H2 (original experts plus EXL3 trunk), Relay (NVFP4 trunk
+  plus original experts), and Sparkles (MSE-NVFP4 dense plus FP8 KV, official
+  MXFP4 experts). 0x666c6f/tonyd2wild/sojufx profiles modify the trunk and/or
+  experts; adaptive top-k changes output; Zack's README numbers use an
+  uncensored derivative while its SparkModelBench receipt lists the official
+  Preview checkpoint. Pin checkpoint, pack, flags, MTP depth, KV format,
+  context and sampling.
 - **DGX Spark software and clocks:** GB10 needs CUDA 13 / driver 580+; some
   precompiled kernels carry CUDA 13.2 PTX and fail with
   `cudaErrorUnsupportedPtxVersion`. Fixes include `TORCH_SDPA`,
@@ -806,11 +880,11 @@ no full 1M prompt test was found.
   Thermal/power profiles and clock caps vary (SparkChonk sparkgov balanced,
   Zack 300–2400 MHz, etc.); pin them for comparisons.
 - **Licenses:** SparkChonk and TandemEngine are AGPL-3.0; Relay is
-  source-available with modification/redistribution restrictions; Basalt,
-  TensorFold, DS4, dedene, tonyd2wild, sojufx, 0x666c6f, Nosia, Zack and
-  chonkengine are MIT/Apache-2.0. The model weights remain under the Mistral 5
-  Ecosystem Open-Weight License regardless of engine license. Check before
-  deploying or redistributing.
+  source-available with modification/redistribution restrictions; Sparkles,
+  Basalt, TensorFold, DS4, dedene, tonyd2wild, sojufx, 0x666c6f, Nosia, Zack
+  and chonkengine are MIT/Apache-2.0. The model weights remain under the
+  Mistral 5 Ecosystem Open-Weight License regardless of engine license. Check
+  before deploying or redistributing.
 
 ## Sources
 
@@ -843,6 +917,11 @@ Shared model card:
 
 ### DGX Spark / GB10 sources
 
+- Sparkles: <https://github.com/devteapot/Sparkles> ·
+  [v3.6.0 release](https://github.com/devteapot/Sparkles/releases/tag/v3.6.0) ·
+  [SparkModelBench run](https://github.com/Enntity/sparkmodelbench/blob/main/leaderboard/runs/nemochonk-nano-95b-a7b-sparkles-v360-dgx-spark-tp1/CARD.md)
+- SparkModelBench leaderboard: <https://enntity.github.io/sparkmodelbench/?model=NemoChonk-Nano-95B-A7B-Preview> ·
+  [raw JSON](https://enntity.github.io/sparkmodelbench/data/leaderboard.json)
 - SparkChonk: <https://github.com/Enntity/sparkchonk> ·
   [0.4.0 receipts](https://github.com/Enntity/sparkchonk/blob/v0.4.0/results/0.4.0/README.md) ·
   [v0.4.1 release](https://github.com/Enntity/sparkchonk/releases/tag/v0.4.1) ·
