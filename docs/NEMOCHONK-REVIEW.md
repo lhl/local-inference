@@ -407,7 +407,7 @@ not necessarily unmodified runtime precision.
 | [sojufx NVFP4](#sojufx-nvfp4-vllm) | NVFP4 repack 66.2 GB (61.7 GiB); ~70 GB disk for weights, ~50 GB image; ~59 GiB weights; ~6.1M KV tokens at `MEMORY=0.80`; 4 seqs | Routed experts NVFP4; 200 trunk projections NVFP4 at load; head/MTP/indexer FP8; adaptive top-k; 2-bit head screen with exact FP8 rescore | All-NVFP4 KL 0.0888; mixed NVFP4/FP8 0.0706; FP8 trunk 0.0290; 488-question eval 485 all-NVFP4 vs 486 mixed; 60K needle pass; no full 1M prompt test |
 | [Nosia Nano](#nosia-nano) 9.0.0 | Original 63.33 GB; 512K×4 budget 100 GiB (`72 + 7×N`); 270K×8 budget 104 GiB (`72 + 4×N`); 512K cache 5.625 GiB/session KV+DSA; 1M experimental 87.9 GB (1 session) / 100.3 GB (2 sessions) calculated | FP4 inference + MTP; no KLD published | 7.1 SparkIndex 92.2 (270K×8, local scoring); 8.0 guide 270K×8: 90.53 code / 84.77 prose / 118.19 structured, 15/15 generation, 24/24 retrieval, 10/12 quality; independent forum TEB 95 (185/194) on 512K×4 |
 | [TandemEngine](#tandemengine) 0.23.x | H2 overlay 3.27 GB + original base; ~54.0 GB load / 59.2 GB 64K peak; standalone hybrid-3.14 42.7 GB load / 47.9 GB peak; 3.0 41.1 / 46.3 GB; 8 lanes × 1M | H2: original MXFP4 experts, EXL3 trunk + 5-bit head, NVFP4 draft head; standalone: all-EXL3 experts | H2 mean 4-domain KL 0.0182 (prose 0.0165 / code 0.0222 / think 0.0218 / multi 0.0122); hybrid 0.0437; 3.0 0.0489; 4/4 64K needles; 35/35 self-check; structured JSON schema not verified; full 1M prompts untested |
-| [Basalt](#basalt) | Mainline pack 59.2 GB (55.15 GiB) with vision; AktorLab lossless pack 61.92 GB + overlays 1.70–2.30 GB | Mainline: exact MXFP4 experts, MXFP8 projections rounded once from BF16, BF16 rest. Aktor overlays: EXL3 trunk/head, experts unchanged | Mainline KL 0.00601 / top-1 97.32% / PPL ratio 1.0053 vs Mistral vLLM (417 conversations); Aktor base KL 1.567e-07 vs BF16 ref; overlays KL 0.0088 (trunk-only) / 0.0099 (t4h6) / 0.0124 (t4h4), top-1 98.05 / 98.05 / 95.70; 128K needle pass; 256K 0-OOM |
+| [Basalt](#basalt-pack-and-quality-measurements) | Mainline pack 59.2 GB (55.15 GiB) with vision; AktorLab lossless pack 61.92 GB + overlays 1.70–2.30 GB | Mainline: exact MXFP4 experts, MXFP8 projections rounded once from BF16, BF16 rest. Aktor overlays: EXL3 trunk/head, experts unchanged | Mainline KL 0.00601 / top-1 97.32% / PPL ratio 1.0053 vs Mistral vLLM (417 conversations); Aktor base KL 1.567e-07 vs BF16 ref; overlays KL 0.0088 (trunk-only) / 0.0099 (t4h6) / 0.0124 (t4h4), top-1 98.05 / 98.05 / 95.70; 128K needle pass; 256K 0-OOM |
 | [TensorFold](#tensorfold) | NVFP4 checkpoint 62 GiB or original 59 GiB; 1M×8 learned DSA ~114 GiB RAM; 512K×8 recent-window ~78 GiB; startup ~55 s / ~20 s | Main linear projections and head FP8 at load; experts NVFP4 or original MXFP4; learned DSA top-2048 | No full KL; 17,152 CPU reference outputs matched; paired scales verified for 29,696 expert matrices; greedy fingerprints identical between variants on tested prompts; passphrase recall 440 / 2,465 / 6,110 tokens (4,524 at 1M×8); not a general parity or 1M-recall test |
 | [Relay-Engine](#relay-engine) | Original 63 GB; measured config ~56 GiB resident + ~3.1 GiB vision | 240-matrix GPU GPTQ v2 NVFP4 trunk + MXFP4 routed experts + exact sparse W2; draft-only shortlist/screen | GSM8K-200 195/200; mix1500 decode-path NLL 2.02229 (uncensored; baseline 2.02386; 8-bit 2.01527); no full KL; self-test 16/16, mistral-test 98/98 |
 | [DS4](#ds4) | Q8_0 dense + MXFP4 experts GGUF 51.38 GiB + vision 3.11 GiB; SSD streaming ~8.5 GiB planned (1,024-slot expert cache) | Q8_0 trunk/dense, original MXFP4 experts, Q8 KV, MTP | 32/32 parity checks; BASE == MTP byte-identical on its tests; 4K–8K context benchmarks; no full KL |
@@ -417,6 +417,92 @@ Reference baselines differ: SparkChonk compares to its Strict mode; vLLM forks
 compare to their own stock run; Tandem and Basalt compare to BF16/reference
 logits; sojufx compares trunk/head changes to its own BF16-trunk reference.
 KL and GSM8K numbers are not interchangeable across rows.
+
+### Basalt: pack and quality measurements
+
+Basalt publishes one of the more detailed quality stories here: a full
+distribution comparison rather than only task scores or prompt NLL. The
+measurements are pack-level, not GB10-specific; Basalt (MIT) targets NVIDIA
+Blackwell `sm_120` cards such as the RTX 50-series and RTX PRO 6000, as well
+as the `sm_121` DGX Spark and RTX Spark.
+
+**What the mainline pack preserves.** The mainline
+`jesdga/Mistral-5-Nano-Basalt` pack is 55.15 GiB with vision. It does not
+re-quantize the routed experts: the release's MXFP4 E2M1 codes and
+power-of-two scales are repacked bit-exact. Everything else is kept as close
+as the release allows:
+
+| Part | Basalt mainline format |
+| --- | --- |
+| Routed experts (and MTP block) | Release MXFP4 bits, bit-exact; up/down rows, no gate |
+| Attention, shared experts, dense MLPs, indexer queries, MTP input projection | MXFP8 under the release's per-32 scales, one rounding from BF16 |
+| DeltaProduct projections, output head | MXFP8, smallest power-of-two scale per 32 values, one rounding from BF16 |
+| Routers, latent/decay/beta projections, indexer keys/head, token embedding, vision tower | BF16 as stored |
+| Norms, convolutions, residual logits, router biases, DeltaProduct state | F32 |
+| Attention cache | FP8 E4M3: 528 B attention row + 132 B indexer row per position; `--kv int8` optional |
+
+The release itself is not BF16: its routed experts are MXFP4 and no BF16 copy
+exists. Basalt therefore keeps the release's expert bits and rounds only the
+BF16 projections once into MXFP8 under the release's block scales. That is the
+design choice behind the low KLD below.
+
+**Quality suite.** Basalt scores the pack through the same decode path that
+serves requests (`--spec 0`), on one RTX 5090 with its default FP8 KV. The
+reference is the release running in Mistral's vLLM fork (commit `16916ca8`,
+torch 2.14.0, CUDA 13.0, `mistral_common` 2.0.0rc1, BF16 activations and KV,
+eager mode, one H200 NVL, checkpoint revision `9cd610c3`). The suite is 417
+conversations (687,743 tokens; 491,059 assistant rows), greedy decoding with
+thinking and low reasoning effort. Token caps are four times the other models'
+caps, and 359 of the 417 conversations ended on their own. Because the
+assistant rows include `[THINK]` blocks, these numbers are not directly
+comparable with other models' suites.
+
+| Kind | KLD mean |
+| --- | ---: |
+| chat | 0.0067 |
+| multi-turn | 0.0065 |
+| code | 0.0042 |
+| reasoning | 0.0019 |
+| tools | 0.0039 |
+| long | 0.0100 |
+| **all** | **0.00601 ± 0.00016** |
+
+Over the full suite: **top-1 agreement 97.32%**, **PPL ratio 1.0053**. The
+error bar is a conversation bootstrap. The long bucket is the worst
+(0.0100), while reasoning is the best (0.0019); tools is 0.0039. Among the
+converted packs with published full-distribution KLD, that is low: Tandem H2
+is 0.0182, tonyd2wild E32 is 0.02775, and sojufx all-NVFP4 is 0.0888, while
+dedene's unmodified-weight vLLM path is 0.0054/0.0050 within stock noise.
+Those references and packs differ, so treat the comparison as a lead rather
+than a single ranking. Even so, for quantization drift it is a stronger
+signal than a task pass count or a two-bucket prompt NLL.
+
+**AktorLab pack and overlays.** The AktorLab lossless pack (61.92 GB plus
+1.70–2.30 GB overlays) keeps the same experts and uses a near-lossless base
+(KL 1.567e-07 against a BF16 reference). Its calibrated EXL3 overlays trade
+some of that margin for speed:
+
+| AktorLab variant | KL vs BF16 ref | Top-1 |
+| --- | ---: | ---: |
+| Lossless base | 1.567e-07 | — |
+| Trunk-only overlay | 0.0088 | 98.05% |
+| `t4h6` overlay | 0.0099 | 98.05% |
+| `t4h4` overlay | 0.0124 | 95.70% |
+
+The base and overlays are different comparisons from the mainline pack:
+mainline's 0.00601 is against Mistral's vLLM run, while AktorLab's base is
+against a BF16 reference. The 128K needle pass and 256K 0-OOM are separate
+long-context checks, not part of the KLD suite.
+
+**How to read it.** The KLD suite measures the pack's quantization, not the
+Spark engine's frontend, scheduler, or long-context serving. It does not prove
+task parity, and it does not replace the SparkModelBench task/needle receipts.
+`--kv int8` and peer-GPU mode are not scored in this suite. Still, it is a
+clear demonstration that a practical NemoChonk pack can keep the release's
+MXFP4 experts untouched and round the remaining projections once to MXFP8 with
+only 0.00601 mean KLD and about 2.7% top-1 disagreement with the vLLM
+reference. The long-context bucket (0.0100) is the main caution. The Spark run
+recipe is in [Basalt](#basalt).
 
 ### Published rates (DGX Spark)
 
@@ -954,6 +1040,7 @@ Shared model card:
 - Basalt mainline: <https://github.com/jesdga95/basalt> ·
   [`docs/models/mistral5.md`](https://github.com/jesdga95/basalt/blob/main/docs/models/mistral5.md) ·
   [`docs/precision/mistral5.md`](https://github.com/jesdga95/basalt/blob/main/docs/precision/mistral5.md) ·
+  [quality suite](https://github.com/jesdga95/basalt/blob/main/docs/precision/quality-suite.md) ·
   [pack](https://huggingface.co/jesdga/Mistral-5-Nano-Basalt)
 - Basalt AktorLab pack/overlays:
   <https://github.com/aktor-lab/NemoChonk-95B-Basalt> ·
