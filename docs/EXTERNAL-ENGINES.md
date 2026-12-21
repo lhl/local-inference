@@ -86,6 +86,7 @@ lives in
 | llama.cpp | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | Almost everything: CPU, NVIDIA, AMD, Apple, Intel, RISC-V, mobile | GGUF | Source, prebuilt binaries, Docker, curl installer | MIT | Breadth. The reference GGUF runtime and quant zoo. |
 | Strata | [Niko1221/Strata](https://github.com/Niko1221/Strata) | NVIDIA RTX 20–50, AMD RX 6800+/R9700/RX 9000, Intel Arc, Apple Silicon, Strix Halo; Windows, Linux, macOS | GGUF, from a curated model set | Desktop app, one-line CLI installer, source build | MIT | A curated set of frontier MoEs on almost any consumer PC, with agent setup included. |
 | Project Maya | [mw00/project-maya](https://github.com/mw00/project-maya) | NVIDIA cc 7.0+ up to 16 GPUs; AMD RDNA3/4 and Strix/Gorgon Halo; Windows/Linux; Intel Arc preview | Maya quants, GGUF, EXL3, FITQ | Setup script, source build | MIT; Qwen4/Mistral engines under Maya Attribution 1.0 | 700B-class MoEs and dense models on consumer memory pools, with per-model engines and calibration. |
+| SmallTide | [raspy135/SmallTide](https://github.com/raspy135/SmallTide) | NVIDIA CUDA `sm_80`/`86`/`89`/`120`/`121` (Ampere+, 16 GB+ recommended) and AMD RDNA4 (`gfx1200`/`gfx1201`); Windows/Linux | Original HF checkpoints (NVFP4/MXFP8/MXFP4/BF16) plus its own `.stide` expert packs | One-line installers, release archives with embedded kernels, Linux container, source build | MIT | Native-weight MoE residency that shrinks and regrows its VRAM pool mid-decode, with a live expert map. |
 | PolyStrata | [simplexai-labs/PolyStrata](https://github.com/simplexai-labs/PolyStrata) | NVIDIA RTX 20-50, AMD RX 6000-9000/Strix Halo, Apple M1-M5; Windows/Linux/macOS | GGUF, curated packs | One-click installers, source build | MIT | Broad model roster on 8 GB cards with shared RAM/VRAM and model switching. |
 | RustingStrata | [RustingStudio/RustingStrata](https://github.com/RustingStudio/RustingStrata) | NVIDIA Pascal+ (CUDA), Vulkan (Intel Arc etc.), HIP experimental; Windows/Linux | GGUF | Installer, AUR, source build | RustingStrata License 1.0 (source-available) | A pure-Rust GGUF engine with CPU-GPU expert overlap, broad model support, and batched serving. |
 | Kyojin | [Yamz-Labs/kyojin](https://github.com/Yamz-Labs/kyojin) | AMD Strix Halo, NVIDIA RTX 3090, Apple M5 Ultra | EXL3 packs, Hy4 GGUF | Source build, HF packs | MIT | 100 GB-class models on one desktop, with per-platform ports and quality/long-context reports. |
@@ -2071,6 +2072,70 @@ Limits that matter for comparison:
   Silicon are experimental or preview, and Windows supports a subset of models.
 - Per-model engines and mixed licenses complicate redistribution; the model
   list is curated rather than arbitrary GGUF.
+
+### SmallTide
+
+[`raspy135/SmallTide`](https://github.com/raspy135/SmallTide) — MIT, Rust host
+with native CUDA and HIP kernels. Targets NVIDIA Ampere and newer
+(`sm_80`/`sm_86`/`sm_89`/`sm_120`/`sm_121`, 16 GB+ recommended) and AMD RDNA4
+(`gfx1200`/`gfx1201`), on Windows and Linux. Runs Qwen4-35B-A3B, Inkling-2-Mini,
+and Mistral 5 Nano from the published Hugging Face checkpoints, packing routed
+experts into its own `.stide` store while keeping the original dense weights and
+formats.
+
+Strengths:
+
+- **It gives VRAM back while generating.** SmallTide watches OS free VRAM (DXGI
+  on Windows, `amdgpu` sysfs on Linux), shrinks its expert pool in place
+  mid-decode when another app claims memory, and grows it again when memory is
+  freed, with no restart or reload. `SMALLTIDE_VRAM_PRESSURE=0` disables it.
+  The README says Mistral 5 Nano has the same logic enabled by default, but it
+  has not been measured there yet.
+- **Native weights and tiered residency without GGUF conversion.** Dense weights
+  stay in the original NVFP4/MXFP8/MXFP4/BF16 shards; experts stream from VRAM to
+  RAM and then NVMe through TideLM-style per-layer LRU residency and mapped
+  doorbell staging. Qwen4 BF16 checkpoints can be packed to NVFP4 on load, and
+  Mistral 5 Nano keeps its native MXFP4 experts, vision tower, and MTP drafter.
+- **Live observability and runtime control.** `/expert-map` serves a live
+  WebGL/Grid view of token routes, resident experts, inline rescues, and
+  background loads; `/v1/tide/stats` exposes hit rates, rescues, skipped weight,
+  and VRAM, and `/v1/tide/config` retunes rescue mode, threshold, and auto-gate
+  without restarting.
+- **Driver-only distribution across NVIDIA and RDNA4 on Windows and Linux.**
+  Releases embed compiled CUDA and HIP kernels, and one-line installers
+  auto-profile free VRAM, monitor attachment, and RAM; there are also release
+  archives, a Linux Docker/Podman container, and a source build. Windows and
+  Linux NVIDIA releases need only the standard driver; the AMD Linux tarball
+  still needs the HIP runtime (`libamdhip64.so`), or use the turnkey container.
+- **Platform-aware memory and I/O.** WDDM-aware VRAM budgeting uses DXGI,
+  expert reads use unbuffered I/O (`FILE_FLAG_NO_BUFFERING` on Windows,
+  `O_DIRECT` on Linux), and the server ships an OpenAI-compatible API with
+  vision, tool calls, and an anti-loop Inkling-2-Mini checkpoint option.
+
+Limits that matter for comparison:
+
+- **Curated model and format surface.** Qwen4-35B-A3B, Inkling-2-Mini, and
+  Mistral 5 Nano are the supported models; arbitrary checkpoints and generic
+  GGUF loading are not the use case.
+- **AMD support is RDNA4-only.** The HIP kernels use RDNA4 WMMA instructions and
+  do not support RDNA3 (`gfx1100`, including 7900 XT/XTX and W7900) or older
+  cards. NVIDIA requires Ampere (`sm_80`) or newer; Turing and Pascal are not
+  supported. Mistral 5 Nano on AMD RDNA4 is smoke-tested only, with no published
+  AMD speed numbers.
+- **Default threshold rescue is not bit-exact.** Missing experts below the
+  routing-weight gate are skipped and the remaining experts renormalized; exact
+  execution needs `SMALLTIDE_RESCUE_MODE=exact` with `SMALLTIDE_SPEC=0`, because
+  draft-verify passes only rescue in threshold mode. The resident expert set
+  changes with traffic, so greedy answers can differ between runs in threshold
+  mode.
+- **One GPU at a time and concurrency costs.** There is no multi-GPU split;
+  concurrent requests share batched rounds, each gets a fraction of
+  single-request speed, and speculative decoding is off for those rounds.
+- **Operational constraints.** The server has no built-in authentication and
+  binds to `127.0.0.1` by default. Some Windows Adrenalin drivers cap WDDM
+  resident VRAM near 9–10 GiB on 16 GB cards; use a fixed driver or
+  `SMALLTIDE_RESIDENT_CAP=reservation`. Mistral 5 Nano needs about 115 GB free
+  disk for the checkpoint plus expert pack.
 
 ### PolyStrata
 
